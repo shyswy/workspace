@@ -2,6 +2,11 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.7.1 저장 위치 판단을 질문 순서로, 방법론 관리 표, 페이지 정리
+- METHOD 5장 "어디에 둘까": 처음 맞는 줄 표 → 네 질문(비밀? 팀이 읽나? 코드와 같이 바뀌나? 다시 찾나 / 이번 작업만인가?)이 자리 ①~⑪ 하나로 이어지게. repo 문서·위키 안은 how-to / reference / explanation을 섞지 않는다(Diátaxis). ADR 기준을 한 곳으로 모으고 선례·팀 기준 예외·같은 논쟁 반복을 더함(Nygard, Bitwarden 기준). 나에 대한 선호는 도구의 자동 메모리.
+- METHOD 9장 "이 방법론 안에서 무엇을 어디에": hook / AGENTS.md / skill / templates / METHOD.md(explanation만, 절차는 skill이 원본) / decisions / CHANGELOG / adapters / 회사 프로필 / 자동 메모리.
+- 페이지 정리: 목적 넷(보고·공유·안내·현황), 제목 `[목적·그룹] 주제`, 목차 페이지를 에이전트가 다시 만든다. 프로필 `pages`, task-report B 7번.
+
 ## 2026-12-10 — 0.7.0 지식 노트, 같이 개발하기, push 안내 (decisions/0014, 0015)
 - 지식 노트: 양식 `templates/NOTE.md`(출처, 확신, `verified-at`), `scripts/kb.py`(색인, `--find`, `--stale`: 맞춰 본 커밋 뒤 출처 경로가 바뀌었나·오래됨·확인 필요). `task-close` 5번이 남을 사실을 노트로, `task-start` Explore가 노트를 먼저 읽는다. 따로 지식베이스(위키·RAG)를 두지 않는다.
 - 같이 개발하기: `tasks.py --sync`에 `타인`(최근 남의 원격 브랜치와 내 영역 겹침·충돌, 작성자, 내 다른 브랜치 구분, `--others-days`), MR 양식 `templates/MR.md`(팀 독자용, 로컬 경로·작업 ID 없음), `task-sync`의 공유 브랜치 확인과 타인 줄 처리(메시지 초안, 보내는 건 사람). METHOD 6장 "같이 개발하기".
