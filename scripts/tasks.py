@@ -158,7 +158,7 @@ def sync(tasks):
         repo, is_wt = repo_dir(t)
         t["repo_dir"], t["is_wt"] = repo, is_wt
         if repo is None:
-            if fm.get("status") != "todo" or fm.get("touches") or fm.get("planned-at"):
+            if fm.get("worktree") or fm.get("touches") or fm.get("planned-at"):  # git 없는 일(문서·환경)은 조용히
                 note("확인불가", t, "repo 폴더를 못 찾음 (worktree 없음, 여러 repo, 원본 clone 없음)")
             continue
         base = base_ref(repo, fm.get("base") or "main")
