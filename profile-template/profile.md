@@ -18,7 +18,8 @@
 | inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
 | adr | 팀 결정: 각 repo의 `docs/adr/` (없으면 팀 규칙 확인) / 개인 결정: `<workspace-root>/<그룹>/_local/decisions/` | |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
-| worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 법 | 작업 하나 = worktree 하나 |
+| worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다 |
+| session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다 |
 | protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
 | review-session | (예) 새 터미널에서 새 에이전트 세션, 또는 리뷰 전용 도구 | 작성 세션과 다른 세션 |

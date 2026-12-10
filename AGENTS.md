@@ -6,6 +6,7 @@
 - 작업 단위는 로컬 작업 ID(task 폴더 이름)다. 트래커 키는 선택이고, 연결은 프로필 `tracker-mode`(off / umbrella / per-task)를 따른다. SPEC `status:`는 skill만 바꾸고, 상태 목록 문서는 손으로 만들지 않는다.
 - 크기를 먼저 정한다. S: 버그·하루 안(재현 테스트 + 짧은 계획) / M: repo 1개 기능(SPEC 1장) / L: 여러 repo·설계 판단(상위 SPEC + ADR + 계약 테스트).
 - 순서: 읽기만 하는 조사 → 계획·SPEC 사람 승인 → 실패하는 테스트 → 작은 커밋 구현 → 자동 검증 → 새 세션 리뷰 → MR(사람이 merge) → DoD 확인.
+- 할 일만 들어도 repo·그룹·worktree는 스스로 찾는다(코드 → repo manifest → 기존 SPEC·ADR → 트래커). 만들기 전에 구조를 한 번 제안하고, 승인되면 묻지 않고 만든다. 그래도 모르는 것만 묶어서 묻는다.
 - 승인된 범위 밖은 하지 않는다. 범위가 바뀌면 멈추고 묻는다.
 - 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`.
 

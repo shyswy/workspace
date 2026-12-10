@@ -64,6 +64,7 @@
 
 - 브랜치·커밋·MR에는 트래커 키가 있으면 넣고, 없으면 작업 ID를 쓴다. 팀 규칙이 있으면 팀 규칙이 우선이다.
 - SPEC `status:`는 `active | paused | done | dropped`만 쓰고 skill만 바꾼다. 진행 중 작업 목록은 `scripts/tasks.py`가 SPEC 머리말에서 만든다 (umbrella면 `--tracker <상위 키>`로 한 티켓 아래 작업만).
+- **할 일만 말하면 된다.** 에이전트가 repo·그룹을 찾고(코드 → repo manifest → 기존 SPEC·ADR → 트래커) "이렇게 만들까?"(작업 ID, 크기, repo, 트래커, 브랜치, worktree)를 한 번 제안한다. 승인되면 task 폴더·SPEC·worktree를 만들고, 도구가 지원하면 그 worktree에 작업 세션을 띄워 Explore·Spec을 이어간다. 사람 확인은 이 구조 제안과 ③의 계획 승인 두 번이다.
 - skill: `task-start`
 
 ### ② Explore — 읽기만 한다

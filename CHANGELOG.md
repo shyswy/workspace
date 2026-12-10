@@ -2,6 +2,12 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.3.0 할 일만 말하면 시작
+- `task-start`: 어느 세션에서 불러도 같은 절차. repo·그룹을 스스로 찾는 순서(말 → manifest → 원본 grep → 기존 SPEC·ADR → 트래커), "이렇게 만들까?" 구조 제안 한 번 → 승인 뒤 묻지 않고 task 폴더·SPEC·worktree 생성 → `session-launch`로 작업 세션을 띄워 조사·SPEC·계획 승인. 사람 확인은 구조 제안과 계획 승인 두 번. 새 repo·새 그룹이 필요하면 제안에 넣는다.
+- AGENTS.md 한 줄: 스스로 찾고, 구조를 한 번 제안하고, 모르는 것만 묶어서 묻는다.
+- profile-template: `session-launch`, REPOS.md 0장 "그룹"(그룹 종류, 폴더, 그룹 세션, 담는 것, 규칙).
+- Orca 어댑터: 작업 세션 자동 실행, 그룹 정렬, `--parent-worktree` 형식 주의.
+
 ## 2026-12-10 — 0.2.0 작업 단위와 트래커 분리 (decisions/0008, 0002 대체)
 - 작업의 이름을 트래커 키에서 로컬 작업 ID(`YYYY-MM-<짧은-이름>`)로 바꿨다. 트래커 키는 SPEC의 선택 필드다. 큰 티켓 하나 아래 작업 여러 개, worklog 여러 번이 흔한 환경에서 "작업 = 티켓"은 너무 잘게 나뉘었다.
 - `tracker-mode`(off / umbrella / per-task): 프로필 기본값, SPEC에서 작업마다 바꿀 수 있다. skills(start, capture, handoff, close)가 모드대로 동작한다. handoff는 worklog 문안을 제안한다(선택).

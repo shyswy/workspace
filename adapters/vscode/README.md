@@ -15,7 +15,7 @@ VS Code는 편집기이고, 규칙과 skill은 그 안에서 도는 에이전트
 | 작업 세션 | worktree 폴더를 창 하나로 열고 대화 (`code <worktree 경로>`) | 도구가 만든 worktree 폴더를 그대로 연다. 같은 worktree에 쓰기 세션을 두 군데(도구 터미널과 VS Code) 동시에 열지 않는다 |
 | 리뷰 세션 | 같은 창에서 **새 대화**(이전 대화를 이어가지 않는다) → "task-review 해줘" | 도구 쪽 새 터미널이어도 된다 |
 
-worktree 도구는 worktree를 만들고 정리하는 데만 쓰고, 대화는 어느 쪽에서 해도 흐름(skill, task 폴더, SPEC)은 같다. 상태가 SPEC과 트래커에 있지 대화 기록에 있지 않기 때문이다.
+VS Code에는 작업 세션을 대신 띄우는 기능이 없어서(`session-launch` 없음) `task-start`는 worktree를 만든 뒤 열 경로를 알려준다. worktree 도구는 worktree를 만들고 정리하는 데만 쓰고, 대화는 어느 쪽에서 해도 흐름(skill, task 폴더, SPEC)은 같다. 상태가 SPEC과 트래커에 있지 대화 기록에 있지 않기 때문이다.
 
 ## 역할 나누기
 | 할 일 | 어디서 |

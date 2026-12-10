@@ -8,6 +8,8 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 | 작업 ID 하나 = 브랜치 하나 = worktree 하나 | worktree 하나. `orca worktree create --repo id:<repoId> --name <작업 ID> --branch <브랜치> --base-branch origin/<base>` (트래커 키가 있으면 `--reference <키>`) |
 | 상위 세션 (Explore, Spec, L 작업 조율, 리뷰 조율) | 그룹 폴더를 folder workspace로 등록하고 거기서 띄운 에이전트. 여러 repo를 읽는다 |
 | 작업 세션 (Test, Implement, Verify) | worktree 안에서 띄운 에이전트. 쓰기는 여기서만 |
+| 작업 세션 자동 실행 (`session-launch`) | worktree를 만들 때 `--agent <id> --surface terminal --prompt "task-start: <작업 ID> 이어서 …"`. 이미 있는 worktree는 `orca agent launch --agent <id> --worktree path:<경로> --prompt …` |
+| 그룹 (방법론의 그룹 표) | 사이드바 그룹 하나 = 그룹 하나. 그룹 폴더(folder workspace)를 그룹 맨 위에 두고 repo, 참고용 repo 순서 |
 | 리뷰 세션 | 같은 worktree에 터미널을 하나 더 열어 새 에이전트 → `task-review` |
 | 사람 리뷰 | worktree의 Source Control 패널, 줄 코멘트 → 작업 세션에 "코멘트 반영" |
 | L 작업 (여러 repo) | repo마다 worktree, 같은 브랜치 이름. 상위 세션 아래(부모 worktree)에 묶는다 |
@@ -17,5 +19,6 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 ## 주의
 - CLI는 전체 경로(`~/.orca/cli/bin/orca`)로 부른다. 다른 프로그램과 이름이 겹칠 수 있다.
 - `worktree create --branch`는 기존 브랜치를 체크아웃하지 않고 `-2`를 붙여 새로 딸 수 있다(버전마다 확인 필요). 기존 브랜치로 열 때는 만든 뒤 worktree 안에서 `git switch <브랜치>`하고 빈 임시 브랜치를 지운다.
+- `--parent-worktree`는 `id:<folderRepoId>::<그룹 경로>` 형식으로 준다. 틀리면 `--agent`와 같이 쓸 때 "launch outcome unknown" 오류로만 보일 수 있다. 이 오류가 나면 새로 다시 실행하지 말고 `orca agent list --json`과 worktree 목록을 먼저 본다(확인한 버전 기준, 버전마다 확인 필요).
 - Setup script(의존성 설치)에는 repo manifest의 설치 명령을 그대로 넣는다. 정본은 manifest다.
 - worktree 폴더를 사이드바에서 숨기거나 등록 해제하는 것은 파일 삭제가 아니다. 지우기 전에 미커밋 변경을 확인한다.
