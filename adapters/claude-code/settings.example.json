@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(//home/USER/work/[a-zA-Z0-9]*/[a-zA-Z0-9]*/**)"
+    ],
+    "additionalDirectories": [
+      "/home/USER/worktrees"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "WS_ROOT=$HOME/work WS_WORKTREE_HINT='~/worktrees/<repo>/<작업>' python3 -I $HOME/work/_method/adapters/claude-code/hooks/guard-readonly-clones.py"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+# 회사 프로필 (값만)
+
+> skills가 이 파일에서 회사마다 다른 값을 읽는다. 항상 로드하지 않는다(필요할 때 skill이 읽는다).
+> 위치는 회사 규칙 파일(`rules.md`)에 한 줄로 적는다. 이 파일을 공개 저장소에 올리지 않는다.
+> `<그룹>`은 repo를 묶는 단위(제품, 팀 등)다. 그룹이 없으면 한 단계를 빼고 쓴다.
+
+| 항목 | 값 | 설명 |
+|---|---|---|
+| tracker | (예) 이슈 트래커 이름, 프로젝트 키 `PROJ` | 상태의 단일 원천 |
+| tracker-access | (예) 트래커 CLI·skill 이름, 조회·댓글·상태 전환 방법 | skill이 이걸로 상태를 읽고 바꾼다. 없으면 사람에게 요청한다 |
+| key-format | `PROJ-123` | 브랜치·폴더·커밋에 쓰는 형식 |
+| branch-format | `<type>/<키>-<짧은-이름>` (type: feature, bugfix, hotfix) | 팀 규칙이 있으면 팀 규칙 |
+| workspace-root | `~/work` | 원본 clone을 `<workspace-root>/<그룹>/<repo>`에 둔다 |
+| task-root | `<workspace-root>/<그룹>/_local/task/<키>/` | 작업 문서 (git 밖) |
+| inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
+| adr | 팀 결정: 각 repo의 `docs/adr/` (없으면 팀 규칙 확인) / 개인 결정: `<workspace-root>/<그룹>/_local/decisions/` | |
+| repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
+| worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 법 | 작업 하나 = worktree 하나 |
+| protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
+| verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
+| review-session | (예) 새 터미널에서 새 에이전트 세션, 또는 리뷰 전용 도구 | 작성 세션과 다른 세션 |
+| team-rules | (예) repo 안 `AGENTS.md`, 팀 AI 개발 절차 폴더 | 개인 방법론보다 우선 |
+| retro-log | (예) `<환경 문서 폴더>/context/YYYY-MM-retro.md` | 월 1회 retro 결과 |
+| public-denylist | (예) `<환경 문서 폴더>/public-denylist.txt` | 공개 repo push 전 검사할 금지어 (회사 이름, 내부 주소 등) |

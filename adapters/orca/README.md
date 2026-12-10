@@ -1,0 +1,21 @@
+# Orca 어댑터
+
+Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론의 단계를 Orca 화면에 이렇게 맞춘다. Orca 안에서 도는 에이전트(Claude Code 등)의 규칙과 skill은 그 에이전트의 어댑터가 담당한다.
+
+| 방법론 | Orca |
+|---|---|
+| 원본 clone (참조, 읽기 전용) | Orca에 git repo로 등록한 폴더. base ref를 `origin/<base>`로 |
+| 작업 하나 = 키 하나 = 브랜치 하나 = 폴더 하나 | worktree 하나. `orca worktree create --repo id:<repoId> --name <키-짧은-이름> --branch <브랜치> --base-branch origin/<base> --reference <키>` |
+| 상위 세션 (Explore, Spec, L 작업 조율, 리뷰 조율) | 그룹 폴더를 folder workspace로 등록하고 거기서 띄운 에이전트. 여러 repo를 읽는다 |
+| 작업 세션 (Test, Implement, Verify) | worktree 안에서 띄운 에이전트. 쓰기는 여기서만 |
+| 리뷰 세션 | 같은 worktree에 터미널을 하나 더 열어 새 에이전트 → `task-review` |
+| 사람 리뷰 | worktree의 Source Control 패널, 줄 코멘트 → 작업 세션에 "코멘트 반영" |
+| L 작업 (여러 repo) | repo마다 worktree, 같은 브랜치 이름. 상위 세션 아래(부모 worktree)에 묶는다 |
+| 쓰기 1~2개, 읽기 여러 개 | 동시에 "작성 중"인 worktree를 1~2개로 유지 |
+| 정리 (Close 뒤) | `orca worktree rm` (브랜치는 남는다). GUI 삭제의 "브랜치도 지울까?"는 push 안 한 커밋이 있으면 거절 |
+
+## 주의
+- CLI는 전체 경로(`~/.orca/cli/bin/orca`)로 부른다. 다른 프로그램과 이름이 겹칠 수 있다.
+- `worktree create --branch`는 기존 브랜치를 체크아웃하지 않고 `-2`를 붙여 새로 딸 수 있다(버전마다 확인 필요). 기존 브랜치로 열 때는 만든 뒤 worktree 안에서 `git switch <브랜치>`하고 빈 임시 브랜치를 지운다.
+- Setup script(의존성 설치)에는 repo manifest의 설치 명령을 그대로 넣는다. 정본은 manifest다.
+- worktree 폴더를 사이드바에서 숨기거나 등록 해제하는 것은 파일 삭제가 아니다. 지우기 전에 미커밋 변경을 확인한다.
