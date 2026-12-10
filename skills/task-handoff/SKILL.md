@@ -7,13 +7,15 @@ description: 세션을 끝내거나 다른 세션·에이전트에 넘길 때 �
 
 > `<method-root>`: 방법론 repo 루트 = 이 SKILL.md의 실제 경로(`realpath`, 링크를 따라간 경로)에서 두 단계 위 폴더.
 
-값: 회사 프로필의 `task-root`. 양식: `<method-root>/templates/handoff.md`.
+값: 회사 프로필의 `task-root`, `tracker-mode`, `worklog`. 양식: `<method-root>/templates/handoff.md`.
 
 1. **사실 모으기** (읽기만): 작업 폴더에서 `git status -sb`, `git log --oneline` (base 이후), 마지막으로 돌린 검증 명령과 결과(이 세션 기록에서), SPEC의 수용 기준 중 끝난 것.
 2. **미커밋 변경 처리 제안**: 있으면 `wip:` 커밋을 제안한다(push는 하지 않는다). 사용자가 거절하면 handoff에 무엇이 미커밋인지 쓴다.
-3. **덮어쓰기**: `<task-root>/<키>/handoff.md`를 양식대로 새로 쓴다. 이전 내용에 덧붙이지 않는다. 이전 handoff의 "버린 시도" 중 아직 의미 있는 것은 옮긴다.
+3. **덮어쓰기**: `<task-root>/<작업 ID>/handoff.md`를 양식대로 새로 쓴다. 이전 내용에 덧붙이지 않는다. 이전 handoff의 "버린 시도" 중 아직 의미 있는 것은 옮긴다.
    - "왜"는 SPEC·ADR·커밋 메시지에 없는 판단만. 있으면 링크.
    - "버린 시도"에는 이유를 꼭 쓴다. 이게 없으면 다음 세션이 같은 시도를 반복한다.
    - 한 화면 안. 길어지면 결정은 ADR로, 조사는 별도 메모로 빼고 링크한다.
 4. **결정 확인**: 이 세션에서 사람이 내린 결정이 SPEC "결정" 표에 없으면 추가를 제안한다.
-5. 보고: handoff 경로와 다음 할 일 1~3개. 새 세션에서는 `task-start`로 이어가면 된다고 알린다.
+5. **보류**: 사용자가 이 작업을 당분간 쉰다고 하면 SPEC `status: paused`로 바꾼다.
+6. **worklog (선택)**: `tracker-mode`가 `umbrella`·`per-task`이고 SPEC에 `tracker:`가 있으며 프로필에 `worklog`가 있으면, 이 세션에서 한 일을 1~2줄 worklog 문안으로 보여준다. 등록은 사용자가 원할 때만 `worklog` 방법으로.
+7. 보고: handoff 경로와 다음 할 일 1~3개. 새 세션에서는 `task-start`로 이어가면 된다고 알린다.

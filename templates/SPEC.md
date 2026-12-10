@@ -1,11 +1,19 @@
-# <키> <한 줄 제목>
+---
+id: 2026-01-short-name        # 작업 ID = 이 폴더 이름. 형식은 프로필 task-id-format
+title: 한 줄 제목
+size: S                       # S | M | L
+status: active                # active | paused | done | dropped. skill만 바꾼다
+tracker:                      # 선택. 트래커 키(umbrella면 상위 키). 없으면 비운다
+tracker-mode:                 # 선택. 비우면 프로필 기본값. off | umbrella | per-task
+repo: service-a               # L이면 쉼표로 나열
+branch: bugfix/short-name     # 트래커 키가 있으면 넣는다. 팀 규칙 우선
+worktree:                     # 작업 폴더 경로
+---
 
-| 키 | 크기 | repo | 브랜치 | 작업 폴더 |
-|---|---|---|---|---|
-| PROJ-123 | S / M / L | service-a | bugfix/PROJ-123-short-name | (worktree 경로) |
+# 한 줄 제목
 
-> 상태는 트래커에 있다. 이 파일에 상태 칸을 만들지 않는다.
-> S는 "문제 / 재현 테스트 / 끝 조건" 세 줄만 채우고 나머지 절은 지운다.
+> 머리말은 `scripts/tasks.py`가 읽어 작업 목록을 만든다. 형식을 바꾸지 않는다. 상태 목록 문서는 따로 만들지 않는다.
+> S는 "문제 / 재현 테스트 / 끝 조건"만 채우고 나머지 절은 지운다.
 
 ## 문제 (S·M·L)
 무엇이 잘못됐거나 무엇이 필요한가. 누가 겪는가.
@@ -38,3 +46,6 @@
 | service-a | | 같은 이름 | | 1 |
 
 계약 테스트: 어떤 계약을 어디서 고정하는가.
+
+## 결과 (Close 때 한 줄)
+머지 커밋·MR 링크, 남은 일을 보낸 곳.

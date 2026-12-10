@@ -5,7 +5,7 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 | 방법론 | Orca |
 |---|---|
 | 원본 clone (참조, 읽기 전용) | Orca에 git repo로 등록한 폴더. base ref를 `origin/<base>`로 |
-| 작업 하나 = 키 하나 = 브랜치 하나 = 폴더 하나 | worktree 하나. `orca worktree create --repo id:<repoId> --name <키-짧은-이름> --branch <브랜치> --base-branch origin/<base> --reference <키>` |
+| 작업 ID 하나 = 브랜치 하나 = worktree 하나 | worktree 하나. `orca worktree create --repo id:<repoId> --name <작업 ID> --branch <브랜치> --base-branch origin/<base>` (트래커 키가 있으면 `--reference <키>`) |
 | 상위 세션 (Explore, Spec, L 작업 조율, 리뷰 조율) | 그룹 폴더를 folder workspace로 등록하고 거기서 띄운 에이전트. 여러 repo를 읽는다 |
 | 작업 세션 (Test, Implement, Verify) | worktree 안에서 띄운 에이전트. 쓰기는 여기서만 |
 | 리뷰 세션 | 같은 worktree에 터미널을 하나 더 열어 새 에이전트 → `task-review` |

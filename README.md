@@ -11,7 +11,7 @@
 ```
 ① 방법론 (이 repo, 공개)                     ② 회사 프로필 (private, 회사마다 새로)
    METHOD.md, AGENTS.md                         rules.md     회사 규칙. core를 import
-   skills/      절차                             profile.md   트래커, task 폴더, inbox 위치
+   skills/      절차                             profile.md   트래커 모드, task 폴더, inbox
    templates/   양식                             REPOS.md     repo 목록·관계·설치·검증
    adapters/    도구별 연결                       그룹 컨텍스트, 작업 문서, inbox
    decisions/   방법론 ADR
@@ -25,7 +25,7 @@
 | [templates/](templates/) | `SPEC.md`(S/M/L 겸용, 작업 폴더의 입구), `ADR.md`, `handoff.md`, `inbox.md` |
 | [adapters/](adapters/) | [claude-code](adapters/claude-code/README.md)(import, skills 링크, 원본 보호 hook), [orca](adapters/orca/README.md)(worktree·세션 매핑), [vscode](adapters/vscode/README.md), [kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | 회사 프로필 뼈대와 만드는 순서 |
-| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, 링크, 금지어, hook 테스트) |
+| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, SPEC 양식, 링크, 금지어, hook 테스트), `tasks.py`(SPEC 머리말로 작업 목록 생성) |
 
 ## 설치 (Claude Code 기준)
 
@@ -42,7 +42,7 @@ git clone https://github.com/shyswy/workspace.git ~/work/_method   # `_` 폴더:
 
 ## 하루 흐름 (요약)
 
-1. 일을 받으면 `task-start` — 키, 크기, SPEC, 작업 폴더. 계획 승인 후 구현.
+1. 일을 받으면 `task-start` — 작업 ID, 크기, (선택) 트래커 키, SPEC, worktree. 계획 승인 후 구현. "진행 중인 작업 뭐 있지"도 여기서.
 2. 작업 중 발견한 일은 `task-capture` — 필요하면 지금, 아니면 inbox 한 줄. 세션을 닫을 땐 `task-handoff`.
 3. MR 전 `task-review`(새 세션), 머지 뒤 `task-close`. 주 1회 inbox 분류, 월 1회 `method-retro`.
 

@@ -2,7 +2,7 @@
 # repo 자체 검사. 커밋·push 전에 돌린다 (pre-push hook으로 걸어도 된다).
 #  1. AGENTS.md 40줄 이하
 #  2. skills/*/SKILL.md frontmatter에 name(폴더 이름과 같음)과 description이 있다
-#  3. markdown 상대 링크가 가리키는 파일이 있다
+#  3. markdown 상대 링크가 가리키는 파일이 있다, templates/SPEC.md 머리말이 tasks.py와 맞는다
 #  4. 금지어 검사: WS_DENYLIST(한 줄에 정규식 하나, 이 repo 밖의 private 파일)의 패턴이 tracked 파일과 커밋 작성자에 없다
 #  5. 원본 보호 hook 테스트
 # 사용: WS_DENYLIST=~/path/public-denylist.txt scripts/check.sh
@@ -43,6 +43,9 @@ for f in files:
 EOF
 )
 [ -z "$links" ] && say "ok   상대 링크" || { bad "깨진 링크:"; echo "$links"; }
+
+spec=$(python3 -I scripts/tasks.py --self-test)
+[ -z "$spec" ] && say "ok   SPEC 양식 머리말" || { bad "SPEC 양식:"; echo "$spec"; }
 
 if [ -n "${WS_DENYLIST:-}" ]; then
   if [ -r "$WS_DENYLIST" ]; then

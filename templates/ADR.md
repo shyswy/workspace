@@ -2,7 +2,7 @@
 
 - 상태: Proposed | Accepted | Superseded by NNNN | Rejected
 - 날짜: YYYY-MM-DD
-- 관련: <트래커 키>, <SPEC 링크>, <이전 ADR>
+- 관련: <작업 ID 또는 트래커 키>, <SPEC 링크>, <이전 ADR>
 
 ## 배경
 왜 지금 정해야 하는가. 제약과 사실(근거 등급 포함).

@@ -6,12 +6,15 @@
 
 | 항목 | 값 | 설명 |
 |---|---|---|
-| tracker | (예) 이슈 트래커 이름, 프로젝트 키 `PROJ` | 상태의 단일 원천 |
-| tracker-access | (예) 트래커 CLI·skill 이름, 조회·댓글·상태 전환 방법 | skill이 이걸로 상태를 읽고 바꾼다. 없으면 사람에게 요청한다 |
-| key-format | `PROJ-123` | 브랜치·폴더·커밋에 쓰는 형식 |
-| branch-format | `<type>/<키>-<짧은-이름>` (type: feature, bugfix, hotfix) | 팀 규칙이 있으면 팀 규칙 |
+| tracker | (예) 이슈 트래커 이름, 프로젝트 키 `PROJ`, 키 형식 `PROJ-123`. 없으면 `없음` | |
+| tracker-mode | `off` \| `umbrella` \| `per-task` | 기본 연결 방식. 작업마다 SPEC `tracker-mode:`로 바꿀 수 있다. METHOD ① Capture 표 |
+| tracker-access | (예) 트래커 CLI·skill 이름, 조회·댓글·상태 전환 방법 | skill이 이걸로 읽고 쓴다. 없으면 사람에게 붙여넣을 문장을 준다 |
+| worklog | (예) worklog를 남기는 skill·명령. 없으면 비움 | umbrella·per-task에서 진척을 남길 때 |
+| task-id-format | `YYYY-MM-<짧은-이름>` (영문 소문자, 숫자, `-`) | 작업의 이름. task 폴더 이름이 된다 |
+| branch-format | `<type>/<트래커 키 또는 작업 ID>-<짧은-이름>` (type: feature, bugfix, hotfix) | 팀 규칙이 있으면 팀 규칙 |
 | workspace-root | `~/work` | 원본 clone을 `<workspace-root>/<그룹>/<repo>`에 둔다 |
-| task-root | `<workspace-root>/<그룹>/_local/task/<키>/` | 작업 문서 (git 밖) |
+| task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/` | 작업 문서 (git 밖) |
+| task-list | `python3 -I <방법론 repo>/scripts/tasks.py <workspace-root>/*/_local/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
 | inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
 | adr | 팀 결정: 각 repo의 `docs/adr/` (없으면 팀 규칙 확인) / 개인 결정: `<workspace-root>/<그룹>/_local/decisions/` | |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |

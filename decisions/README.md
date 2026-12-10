@@ -5,9 +5,10 @@
 | # | 결정 | 상태 |
 |---|---|---|
 | [0001](0001-two-layer-method-and-profile.md) | 방법론(공개, 회사·도구 무관)과 회사 프로필(private)을 나눈다 | Accepted |
-| [0002](0002-tracker-is-single-source-of-state.md) | 작업 상태의 단일 원천은 이슈 트래커다 | Accepted |
+| [0002](0002-tracker-is-single-source-of-state.md) | 작업 상태의 단일 원천은 이슈 트래커다 | Superseded by 0008 |
 | [0003](0003-three-kinds-of-docs.md) | 문서를 현재 사실 / ADR / 작업 문서로 나누고 위치를 정한다 | Accepted |
 | [0004](0004-discovered-work-goes-to-inbox.md) | 작업 중 발견한 일은 필요하면 지금, 아니면 inbox 한 줄 | Accepted |
 | [0005](0005-team-rules-take-precedence.md) | 팀 repo 규칙이 개인 방법론보다 우선한다 | Accepted |
 | [0006](0006-agents-md-core-thin-adapters.md) | 규칙 원본은 AGENTS.md, 도구별 어댑터는 얇게 | Accepted |
 | [0007](0007-method-evolves-by-retro.md) | 방법론은 월 1회 retro와 ADR·CHANGELOG로 고친다 | Accepted |
+| [0008](0008-local-task-id-and-tracker-mode.md) | 작업 단위는 로컬 작업 ID, 트래커 연결은 `tracker-mode`(off / umbrella / per-task)로 고른다 | Accepted |

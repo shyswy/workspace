@@ -1,4 +1,4 @@
-# handoff: <키> (YYYY-MM-DD HH:MM 덮어씀)
+# handoff: <작업 ID> (YYYY-MM-DD HH:MM 덮어씀)
 
 > 다음 세션이 처음부터 다시 따지지 않게 쓴다. 덧붙이지 말고 매번 덮어쓴다. 한 화면 안.
 
