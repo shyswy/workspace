@@ -2,6 +2,13 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.6.0 보고·결정 기록·기능 제안 (decisions/0012, 0013)
+- skill `task-report`: 작업 보고 `REPORT.md`(결론 먼저, 의도 단위 변경, 결정과 기록 위치, 검증, 위험, 남은 일, MR 설명의 원본)와 팀 공유 페이지 제안(독자 명시, 기본 비공개, 비밀값 검사). 양식 `templates/REPORT.md`, 스크립트 `scripts/change-map.py`(폴더별 바뀐 양·종류·커밋).
+- skill `decision-record`: 결정을 알아채서 층(`WHY:` 주석 / 커밋 본문 `왜:`·`대안:`·trailer `Refs:` / MR 결정 절 / ADR)을 고르고, repo마다 기존 문서 규칙을 따르며 없으면 한 번 묻고 manifest 표에 적는다. "왜 이렇게 했지?" 찾기(blame → 커밋 → trailer → MR·ADR).
+- `tasks.py --sync --fetch --changed-since <상태>`: 예약 실행 precheck용(바뀐 게 없으면 exit 1 → 에이전트를 안 띄운다).
+- 프로필 `share`, `status-board`, `report`, `adr`(manifest 표). task-start·handoff·review·close가 보고·결정·카드 상태를 이어서 부른다. AGENTS.md 두 줄, METHOD ⑤·5장.
+- 어댑터: Claude Code `FEATURES.md`(상황별로 제안할 기능), Orca 카드 상태·예약 브리핑·쓸 만한 기능 판단표.
+
 ## 2026-12-10 — 0.5.0 병렬 작업 조율과 base 따라가기 (decisions/0011)
 - skill `task-sync`: 기준 브랜치에 들어온 커밋마다 영향을 나누고(무관 / 같은 파일 / 기대는 것 / 규칙·구조 / 이미 반영 / 반대 방향), rebase·merge·cherry-pick을 상황표로 스스로 골라, 안전장치(`wip:` 커밋, 로컬 `backup/*`) 뒤 양쪽 의도를 살려 충돌을 풀고 전체 검증·`range-diff`로 확인한다. 작업끼리 겹침·충돌은 머지 순서로, 낡은 계획은 항목별 다시 확인(유효 / 고쳐야 함 / 이미 반영됨 / 버림)으로.
 - `tasks.py --sync`(읽기만): base 앞섬과 우리 영역 커밋, `git merge-tree` 충돌(base와, 작업끼리), 겹치는 영역, 계획 뒤 바뀐 영역, 끝났거나 없는 선행. self-test가 임시 git repo로 검사한다.

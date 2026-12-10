@@ -16,10 +16,13 @@
 | task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/`. 그룹이 없는 일은 `<환경 폴더>/task/<작업 ID>/` | 작업 문서 (git 밖). 집 = 주 repo의 그룹 (decisions/0010) |
 | task-list | `python3 -I <방법론 repo>/scripts/tasks.py <workspace-root>/*/_local/task <환경 폴더>/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
 | inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
-| adr | 팀 결정: 각 repo의 `docs/adr/` (없으면 팀 규칙 확인) / 개인 결정: `<workspace-root>/<그룹>/_local/decisions/` | |
+| adr | 팀 결정: repo manifest의 "결정 기록 위치" 표(없으면 커밋 본문 + MR, ADR 폴더는 MR로 제안) / 개인 결정·초안: `<workspace-root>/<그룹>/_local/decisions/` | `decision-record`가 읽고, 새로 정한 위치를 표에 적는다 |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
 | worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다 |
 | session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다 |
+| share | (예) 팀 공유 페이지 도구: 사내 위키, 채팅 도구의 페이지 기능. 없으면 비움(Markdown 파일로) | `task-report` B가 공유 자료를 만들 때 |
+| status-board | (예) 작업 도구의 카드·보드 상태를 바꾸는 명령. 없으면 비움 | skills가 작업 상태가 바뀔 때 한 줄 상태를 남긴다 |
+| report | `<task-root>/<작업 ID>/REPORT.md` | 작업 보고 (사람이 보는 요약, MR 설명의 원본) |
 | protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
 | integrate | (예) 팀이 허용하는 통합 방법: 내 브랜치 rebase 허용, 강제 push(`--force-with-lease`) 허용 여부, MR 머지 방식(merge commit / squash / fast-forward). 없으면 비움 | `task-sync`가 rebase·merge·cherry-pick을 고를 때 먼저 본다. 비면 skill 기본값 |

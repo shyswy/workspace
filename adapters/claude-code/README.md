@@ -34,3 +34,6 @@
 ## 5. 알아둘 것
 - Claude Code는 `CLAUDE.md`가 있는 곳에서 `AGENTS.md`를 자동으로 읽지 않을 수 있다(버전마다 다름, 확인 필요). 그래서 import로 명시한다.
 - 회사 관리 정책(managed settings)이 있으면 그쪽이 우선이다. MCP, 권한 모드가 막혀 있을 수 있다.
+
+## 기능 제안
+- 상황에 맞는 Claude Code 기능을 한 줄로 제안하는 표: [FEATURES.md](FEATURES.md). 회사 규칙 파일에서 이 표를 가리키게 한다.

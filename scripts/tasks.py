@@ -8,16 +8,19 @@
   python3 -I tasks.py --tracker PROJ-100 <task-root>  # 한 트래커 키(umbrella 상위 키) 아래 작업만
   python3 -I tasks.py --group <그룹> <task-root> ...   # 한 그룹만
   python3 -I tasks.py --sync <task-root> ...          # 조율: base 변경·충돌·겹침·낡은 계획·끝난 선행 작업 (읽기만)
+  python3 -I tasks.py --sync --fetch --changed-since <상태.json> <task-root> ...
+      # 예약 실행 precheck용: repo마다 git fetch(원격 ref만 바뀐다) 뒤, 조율 줄이 지난번과 달라졌으면 exit 0, 같거나 없으면 exit 1
   python3 -I tasks.py --self-test                     # 양식(templates/SPEC.md)이 파서와 맞는지 + 조율 검사
 <task-root>는 작업 폴더들이 들어 있는 폴더다(셸 glob 가능: ~/work/*/_local/task).
 그룹 = <task-root>가 `<그룹>/_reference/task`·`<그룹>/_local/task`면 <그룹>, 아니면 <task-root>의 상위 폴더 이름(예: `_env/task` → `_env`).
 머리말이 없는 폴더는 세어서 마지막에 알려 준다(다른 형식의 옛 작업일 수 있다).
---sync는 fetch하지 않는다. 최신 원격을 보려면 먼저 `git fetch`. 작업 폴더가 없으면(todo) `<그룹>/<repo>` 원본 clone으로 본다.
+--sync는 --fetch가 없으면 fetch하지 않는다. 최신 원격을 보려면 먼저 `git fetch`. 작업 폴더가 없으면(todo) `<그룹>/<repo>` 원본 clone으로 본다.
 """
 import os
 import re
 import subprocess
 import sys
+import json
 import tempfile
 import time
 
@@ -215,6 +218,39 @@ def sync(tasks):
     return notes
 
 
+def fetch_all(tasks):
+    seen = set()
+    for t in tasks:
+        if t["fm"].get("status") not in LIVE:
+            continue
+        repo, _ = repo_dir(t)
+        if not repo:
+            continue
+        common = os.path.realpath(os.path.join(repo, git(repo, "rev-parse", "--git-common-dir")[1]))
+        if common in seen:
+            continue
+        seen.add(common)
+        try:
+            subprocess.run(["git", "-C", repo, "fetch", "-q", "origin"], capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            print(f"fetch 시간 초과: {repo}", file=sys.stderr)
+
+
+def changed_since(notes, path):
+    """조율 줄을 상태 파일과 비교해 새로 생긴 줄 목록을 돌려주고 상태를 갱신한다."""
+    path = os.path.expanduser(path)
+    now = sorted("|".join(n) for n in notes)
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = set(json.load(f))
+    except (OSError, ValueError):
+        old = set()
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(now, f, ensure_ascii=False, indent=0)
+    return [n for n in now if n not in old]
+
+
 def print_sync(notes, n_live):
     order = ["충돌", "base", "선행", "계획", "겹침", "확인불가"]
     notes.sort(key=lambda x: order.index(x[0]))
@@ -282,6 +318,11 @@ def git_test():
         if not want <= kinds:
             print(f"--sync 검사 실패: {sorted(want - kinds)}를 못 잡음")
             return 1
+        st = os.path.join(d, "state.json")
+        notes = sync(tasks)
+        if not changed_since(notes, st) or changed_since(notes, st):
+            print("--changed-since 검사 실패: 처음엔 새 줄, 두 번째엔 없음이어야 함")
+            return 1
     return 0
 
 
@@ -291,10 +332,15 @@ def main(argv):
     if "--self-test" in argv:
         return self_test()
     mode, tracker, group, roots = "open", None, None, []
+    do_fetch, state = False, None
     it = iter(argv)
     for a in it:
         if a in ("--all", "--todo", "--sync"):
             mode = a[2:]
+        elif a == "--fetch":
+            do_fetch = True
+        elif a == "--changed-since":
+            state = next(it, None)
         elif a == "--tracker":
             tracker = next(it, None)
         elif a == "--group":
@@ -310,9 +356,16 @@ def main(argv):
     if mode == "sync":
         if tracker:
             tasks = [t for t in tasks if t["fm"].get("tracker", "") == tracker]
-        print_sync(sync(tasks), sum(t["fm"].get("status") in LIVE for t in tasks))
+        if do_fetch:
+            fetch_all(tasks)
+        notes = sync(tasks)
+        print_sync(notes, sum(t["fm"].get("status") in LIVE for t in tasks))
         for b in bad:
             print("주의: " + b)
+        if state:
+            new = changed_since(notes, state)
+            print(f"\n지난 실행 뒤 새로 생긴 줄 {len(new)}개" + "".join("\n- " + n.replace("|", " · ") for n in new))
+            return 0 if new else 1
         return 0
     rows = []
     for t in tasks:

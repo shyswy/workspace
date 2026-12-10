@@ -14,7 +14,19 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 | 사람 리뷰 | worktree의 Source Control 패널, 줄 코멘트 → 작업 세션에 "코멘트 반영" |
 | L 작업 (여러 repo) | repo마다 worktree, 같은 브랜치 이름. 상위 세션 아래(부모 worktree)에 묶는다 |
 | 쓰기 1~2개, 읽기 여러 개 | 동시에 "작성 중"인 worktree를 1~2개로 유지 |
+| 작업 상태 한 줄 (`status-board`) | `orca worktree set --worktree path:<경로> --comment "<한 줄>" --workspace-status todo\|in-progress\|in-review\|completed`. 카드와 보드 칸에 보인다. skills가 시작·인계·리뷰·마무리 때 갱신 |
+| 아침 조율 브리핑 (예약) | `orca automations create --trigger weekdays --time 08:40 --workspace <환경 folder> --precheck "tasks.py --sync --fetch --changed-since <상태.json> …" --prompt "<읽기만: 줄마다 영향 판단 → 브리핑 파일 덮어쓰기 → 카드 comment + --unread>"`. precheck가 지난번과 같으면 에이전트를 띄우지 않는다(토큰 0). 가벼운 모델은 `--extra-agent-args="--model …"` |
 | 정리 (Close 뒤) | `orca worktree rm` (브랜치는 남는다). GUI 삭제의 "브랜치도 지울까?"는 push 안 한 커밋이 있으면 거절 |
+
+## 쓸 만한 것과 안 맞는 것 (2026-12 조사)
+| 기능 | 판단 | 이유 |
+|---|---|---|
+| automations + precheck | 쓴다 | 사람이 안 볼 때 base 이동·충돌·낡은 계획을 먼저 판단해 둔다. 변화 없으면 비용 0 |
+| worktree comment·board status | 쓴다 | 병렬 작업 상태가 사이드바에서 바로 읽힌다. 외부 연동 없음 |
+| `orca worktree ps --agent-wait` | 쓴다 | 모든 worktree 에이전트가 무엇을 기다리는지 한 번에 |
+| session search (`orca search`) | 켜면 보조로 | "그때 왜?"를 대화에서 찾는다. 설정에서 사람이 켠다. tool 출력은 안 잡힌다. 결정의 원본은 git(커밋·ADR) |
+| bots (Slack·GitHub·Linear·Google 트리거) | 맞는 곳에서만 | 트리거 소스가 그 서비스들이다. 다른 트래커·채팅을 쓰면 깨울 수단이 없다. 외부 서비스로 회사 정보가 나가는지 먼저 본다 |
+| artifacts (Orca 클라우드) | 로그인 필요 | 로컬 Markdown이나 에이전트 쪽 페이지 도구로 충분한 경우가 많다 |
 
 ## 주의
 - CLI는 전체 경로(`~/.orca/cli/bin/orca`)로 부른다. 다른 프로그램과 이름이 겹칠 수 있다.

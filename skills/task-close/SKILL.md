@@ -15,8 +15,8 @@ description: 작업을 끝낼 때 완료 기준(DoD) 6가지를 하나씩 확인
 | 1 | MR 머지됨 (또는 의도적 보류·dropped와 이유 기록) | 원격 base에 커밋이 들어갔는지 `git branch -r --contains` / `git log origin/<base>`, 또는 MR 상태. 보류·dropped면 이유가 SPEC "결과"에 있는가 |
 | 2 | 테스트·자동 검사 통과 | 마지막 검증 결과. 오래됐으면 repo manifest의 검증 명령을 다시 돌린다 |
 | 3 | 남은 일 분리 | SPEC·handoff의 미체크 항목, "나중", TODO 주석을 찾는다. 각각 inbox, 새 작업, 트래커 중 한 곳으로 |
-| 4 | 결정 추출 | SPEC "결정" 표와 handoff "왜" 중 오래 남을 것 → ADR 초안(Proposed) |
-| 5 | task 폴더 정리 | handoff 삭제 또는 결과 요약 3~5줄로 교체. SPEC "결과"에 한 줄(머지 커밋, MR 링크, 남은 일을 보낸 곳) |
+| 4 | 결정 기록 | SPEC "결정" 표의 줄마다 git 안 기록(커밋 본문, MR 결정 절, ADR)이 있는가. 없으면 `decision-record`로 층을 골라 남긴다(ADR은 Proposed) |
+| 5 | task 폴더 정리 | `task-report`로 REPORT.md 최종본(작업의 결과 요약으로 남는다). handoff 삭제. SPEC "결과"에 한 줄(머지 커밋, MR 링크, 남은 일을 보낸 곳). 팀이 다시 쓸 지식이 있으면 공유 페이지를 제안 |
 | 6 | 상태 기록 | SPEC `status: done`(또는 `dropped`). `umbrella`: 상위 티켓에 결과 댓글 또는 worklog. `per-task`: 티켓 상태 전환과 MR 링크. `off`: SPEC만 |
 
 ## 2. 보고
@@ -24,9 +24,9 @@ description: 작업을 끝낼 때 완료 기준(DoD) 6가지를 하나씩 확인
 
 ## 3. 처리 (사용자 확인 후)
 - 3번: `task-capture` 형식으로 inbox에 옮기거나 트래커에 등록.
-- 4번: ADR 파일을 `<method-root>/templates/ADR.md`로 만든다. 팀 결정이면 repo 안 위치에 넣을지(별도 커밋·MR) 묻는다.
+- 4번: `decision-record` 절차대로. repo 위치는 manifest의 결정 기록 위치 표를 따르고, 없으면 한 번 묻고 표에 적는다.
 - 5번: handoff를 지우거나 요약으로 바꾼다. SPEC은 남긴다.
-- 6번: SPEC `status:`를 바꾼다. 트래커 쪽은 모드대로 `tracker-access`(worklog는 `worklog`)로 처리하고, 쓸 수 없으면 붙여넣을 문장을 준다.
+- 6번: SPEC `status:`를 바꾼다. 프로필 `status-board`가 있으면 카드를 completed로. 트래커 쪽은 모드대로 `tracker-access`(worklog는 `worklog`)로 처리하고, 쓸 수 없으면 붙여넣을 문장을 준다.
 - **다른 작업에 알리기**(머지됐을 때): `task-list --sync`로 이 작업과 겹치거나(`touches`·바뀐 파일) 이 작업에 기대는(`depends`) 살아 있는 작업을 찾아, 그 handoff(없으면 SPEC "통합 메모")에 한 줄 남긴다: "<날짜> <작업 ID> 머지(<커밋>): <바뀐 영역> → task-sync 필요". dropped면 기대는 작업에만 "선행이 dropped: 계획 다시 확인". 상태는 바꾸지 않는다.
 - worktree 정리는 브랜치가 머지됐고 미커밋 변경이 없을 때만 제안한다. `task-sync`가 만든 `backup/*` 로컬 브랜치도 같이 보여준다. 삭제는 대상을 보여주고 확인받는다.
 - 하나라도 ✗로 남기면 그 이유를 SPEC "결과"에 남긴다(트래커를 쓰면 댓글에도). "다 끝났다"고 보고하지 않는다.
