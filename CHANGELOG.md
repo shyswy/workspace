@@ -2,6 +2,10 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.6.1 세션 시작 작업 상태, 입구 문서 정리
+- Claude Code 어댑터 `hooks/session-task-status.py`(SessionStart): worktree에 맞는 작업의 상태·git 앞뒤·다음 할 일을 세션 시작 때 넣는다. `tasks.py`를 재사용.
+- README의 skills·흐름을 9개 기준으로, Kiro 어댑터에 공개 저장소 링크 주의.
+
 ## 2026-12-10 — 0.6.0 보고·결정 기록·기능 제안 (decisions/0012, 0013)
 - skill `task-report`: 작업 보고 `REPORT.md`(결론 먼저, 의도 단위 변경, 결정과 기록 위치, 검증, 위험, 남은 일, MR 설명의 원본)와 팀 공유 페이지 제안(독자 명시, 기본 비공개, 비밀값 검사). 양식 `templates/REPORT.md`, 스크립트 `scripts/change-map.py`(폴더별 바뀐 양·종류·커밋).
 - skill `decision-record`: 결정을 알아채서 층(`WHY:` 주석 / 커밋 본문 `왜:`·`대안:`·trailer `Refs:` / MR 결정 절 / ADR)을 고르고, repo마다 기존 문서 규칙을 따르며 없으면 한 번 묻고 manifest 표에 적는다. "왜 이렇게 했지?" 찾기(blame → 커밋 → trailer → MR·ADR).

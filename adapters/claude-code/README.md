@@ -37,3 +37,7 @@
 
 ## 기능 제안
 - 상황에 맞는 Claude Code 기능을 한 줄로 제안하는 표: [FEATURES.md](FEATURES.md). 회사 규칙 파일에서 이 표를 가리키게 한다.
+
+## 세션 시작 때 작업 상태 (선택)
+- `hooks/session-task-status.py`: SessionStart hook. 지금 worktree가 어떤 작업의 SPEC `worktree:`와 같으면 작업 ID·상태, 작업 폴더, base 대비 앞·뒤·미커밋, handoff의 다음 할 일을 몇 줄로 넣는다. 네트워크 없음, 0.1초 안팎. 맞는 작업이 없으면 아무것도 안 넣는다.
+- 등록: `~/.claude/settings.json`의 `hooks.SessionStart`에 `python3 -I <repo>/adapters/claude-code/hooks/session-task-status.py <task-root> …`(timeout 10). 전역 설정이라 사람이 확인하고 넣는다.

@@ -21,11 +21,11 @@
 
 | 폴더 | 내용 |
 |---|---|
-| [skills/](skills/) | Agent Skills 형식. `task-start`(시작·이어가기), `task-capture`(발견한 일 기록·inbox 분류), `task-handoff`(인계), `task-review`(독립 리뷰), `task-close`(DoD 확인), `method-retro`(월 회고) |
-| [templates/](templates/) | `SPEC.md`(S/M/L 겸용, 작업 폴더의 입구), `ADR.md`, `handoff.md`, `inbox.md` |
+| [skills/](skills/) | Agent Skills 형식 9개. `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(병렬 조율·base 따라가기), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 페이지), `task-close`(DoD 확인), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고) |
+| [templates/](templates/) | `SPEC.md`(S/M/L 겸용, 작업 폴더의 입구), `REPORT.md`(사람이 보는 작업 보고), `ADR.md`, `handoff.md`, `inbox.md` |
 | [adapters/](adapters/) | [claude-code](adapters/claude-code/README.md)(import, skills 링크, 원본 보호 hook), [orca](adapters/orca/README.md)(worktree·세션 매핑), [vscode](adapters/vscode/README.md), [kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | 회사 프로필 뼈대와 만드는 순서 |
-| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, SPEC 양식, 링크, 금지어, hook 테스트), `tasks.py`(SPEC 머리말로 작업 목록 생성) |
+| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, SPEC 양식, 링크, 금지어, hook 테스트), `tasks.py`(SPEC 머리말로 작업 목록·조율 표 생성), `change-map.py`(바뀐 것 요약) |
 
 ## 설치 (Claude Code 기준)
 
@@ -42,9 +42,10 @@ git clone https://github.com/shyswy/workspace.git ~/work/_method   # `_` 폴더:
 
 ## 하루 흐름 (요약)
 
-1. 일을 받으면 `task-start` — 작업 ID, 크기, (선택) 트래커 키, SPEC, worktree. 계획 승인 후 구현. "진행 중인 작업 뭐 있지"도 여기서.
-2. 작업 중 발견한 일은 `task-capture` — 필요하면 지금, 아니면 inbox 한 줄. 세션을 닫을 땐 `task-handoff`.
-3. MR 전 `task-review`(새 세션), 머지 뒤 `task-close`. 주 1회 inbox 분류, 월 1회 `method-retro`.
+1. 할 일만 말하면 `task-start` — repo·그룹을 찾아 구조를 한 번 제안하고, 승인되면 SPEC·worktree·작업 세션. 계획 승인 후 구현. "진행 중인 작업 뭐 있지"도 여기서.
+2. 구현은 작은 커밋, 고른 게 있으면 본문에 왜·대안(`decision-record`). 발견한 일·나중 일은 `task-capture`. 세션을 닫을 땐 `task-handoff`.
+3. 기준 브랜치가 움직이거나 다른 작업과 겹치면 `task-sync` — 영향 판단, 통합 방법 선택, 의도를 살린 충돌 해결.
+4. MR 전 `task-report`(작업 보고 = MR 설명)와 `task-review`(새 세션), 머지 뒤 `task-close`. 주 1회 inbox 분류, 월 1회 `method-retro`.
 
 ## 기여와 변경
 개인 repo다. 바꿀 때는 `CHANGELOG.md`에 한 줄, 큰 변경은 `decisions/`에 ADR, 커밋 전 `scripts/check.sh`. 공개 push 전에는 `WS_DENYLIST`(private 금지어 파일)를 설정하고 검사를 통과시킨다.
