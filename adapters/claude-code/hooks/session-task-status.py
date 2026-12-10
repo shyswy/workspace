@@ -51,7 +51,7 @@ def main(argv):
     home = os.path.expanduser("~")
     rel = lambda p: "~/" + os.path.relpath(p, home) if p.startswith(home) else p
     print(f"[작업 상태] {t['group']}/{fm['id']} ({fm.get('status')}, {fm.get('size', '?')}) — {fm.get('title', '')}")
-    files = [f for f in ("SPEC.md", "README.md", "handoff.md", "RESUME.md", "REPORT.md") if os.path.isfile(os.path.join(d, f))]
+    files = [f for f in ("SPEC.md", "README.md", "handoff.md", "HANDOFF.md", "RESUME.md", "REPORT.md") if os.path.isfile(os.path.join(d, f))]
     print(f"- 작업 폴더: {rel(d)} ({', '.join(files)})")
     base = tasks.base_ref(top, fm.get("base") or "main")
     if base:
@@ -62,7 +62,7 @@ def main(argv):
         if behind not in ("0", "?"):
             msg += " → 이어가기 전에 task-sync로 영향 확인"
         print(msg)
-    for name in ("handoff.md", "RESUME.md"):  # RESUME.md: 옛 형식 인계 파일도 읽는다
+    for name in ("handoff.md", "HANDOFF.md", "RESUME.md"):  # 대문자·RESUME.md: 옛 형식 인계 파일도 읽는다
         steps = next_steps(os.path.join(d, name))
         if steps:
             print(f"- {name} 다음 할 일: " + " / ".join(s.lstrip('-*0123456789. ') for s in steps))

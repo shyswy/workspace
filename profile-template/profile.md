@@ -17,7 +17,7 @@
 | method-root | `<workspace-root>/_method` | 이 방법론 repo를 clone한 위치 |
 | task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/`. 그룹이 없는 일은 `<env-root>/task/<작업 ID>/` | 작업 문서 (git 밖). 집 = 주 repo의 그룹 (decisions/0010) |
 | task-list | `python3 -I <method-root>/scripts/tasks.py <workspace-root>/*/_local/task <env-root>/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
-| inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
+| inbox | `<workspace-root>/<그룹>/_local/inbox.md`. 그룹 없는 일은 `<env-root>/inbox.md` | 그룹마다 하나 |
 | adr | 팀 결정: repo manifest의 "결정 기록 위치" 표(없으면 커밋 본문 + MR, ADR 폴더는 MR로 제안) / 개인 결정·초안: `<workspace-root>/<그룹>/_local/decisions/` | `decision-record`가 읽고, 새로 정한 위치를 표에 적는다 |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
 | worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다 |

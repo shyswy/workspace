@@ -22,7 +22,7 @@ description: 개발 작업을 시작하거나 이어간다. 사용자가 할 일
 
 ## 2. 이미 있는 작업이면 (이어가기)
 `<task-root>/<작업 ID>/`가 있으면 만들지 않고 읽는다.
-1. `handoff.md` → `SPEC.md` 순서로 읽는다.
+1. `handoff.md`(옛 형식이면 `HANDOFF.md`·`RESUME.md`) → `SPEC.md` 순서로 읽는다.
 2. 작업 폴더(worktree)에서 `git fetch origin`, `git status -sb`, `git log --oneline -10`, base 대비 커밋 수를 본다. `task-list --sync`에서 이 작업 줄(base 앞섬, 충돌, 겹침, 선행, 계획)을 본다. 줄이 있으면 `task-sync` 1~2(영향 판단)까지 하고 보고에 넣는다. 통합은 보고 뒤 `task-sync`로 바로 이어서 한다(방법은 skill이 고른다).
 3. `tracker:`가 있고 `tracker-access`가 있으면 그 티켓의 상태·최근 댓글을 읽는다.
 4. `status: todo`(나중 작업을 시작)거나 오래 멈췄던 `paused`면 먼저 `task-sync` 7(계획 다시 확인: 유효 / 고쳐야 함 / 이미 반영됨 / 버림)을 한다. 그다음 SPEC의 내용을 3.1 근거로 써서 3.2 구조 제안부터 한다. 승인되면 3.3(task 폴더는 이미 있으니 worktree만)과 3.5를 하고 `status: active`로 바꾼다.

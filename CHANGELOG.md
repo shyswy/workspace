@@ -2,6 +2,12 @@
 
 형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
 
+## 2026-12-10 — 0.8.1 2차 점검 반영
+- GETTING-STARTED: `rules.md` 자리표시 전부(`<workspace-root>`, `<이름>`, `<worktree 도구 이름>`) 안내.
+- `tasks.py`·`kb.py`: `-h/--help`는 사용법, 모르는 `--옵션`은 exit 2(전에는 폴더로 받아 빈 표).
+- SessionStart hook·task-start가 옛 형식 인계 파일 `HANDOFF.md`도 읽는다. 프로필 양식 inbox에 그룹 없는 일의 자리.
+- METHOD ③ ADR 수명 문구를 5장 표와 맞춤, task-report 목차 페이지 제목 `[목록]`, Orca 예약 예시에 필수 `--name`·`--provider`와 rrule.
+
 ## 2026-12-10 — 0.8.0 처음 보는 사람이 쓸 수 있게, 전수 점검 반영
 - README 다시 씀(영어 요약, 무엇이 좋아지나, 준비물, 필수·선택, 폴더 그림, 용어, 규칙 흐름, FAQ), `GETTING-STARTED.md`(최소 프로필부터 첫 작업까지), `scripts/demo.sh`(설치 없이 임시 폴더에서 조율 표·지식 노트 검사 체험).
 - 일관성: push는 프로필 `push`를 따름(AGENTS·METHOD·task-sync 한 뜻으로), ADR 기준은 METHOD 5장 한 곳, 팀이 다시 쓸 지식은 둘 자리 제안(위키·repo 문서·페이지), repo 찾는 순서(말 → manifest → 코드 → SPEC·ADR → 트래커), DoD 4번은 git 안 결정 기록.

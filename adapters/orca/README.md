@@ -15,7 +15,7 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 | L 작업 (여러 repo) | repo마다 worktree, 같은 브랜치 이름. 상위 세션 아래(부모 worktree)에 묶는다 |
 | 쓰기 1~2개, 읽기 여러 개 | 동시에 "작성 중"인 worktree를 1~2개로 유지 |
 | 작업 상태 한 줄 (`status-board`) | `orca worktree set --worktree path:<경로> --comment "<한 줄>" --workspace-status todo\|in-progress\|in-review\|completed`. 카드와 보드 칸에 보인다. skills가 시작·인계·리뷰·마무리 때 갱신 |
-| 아침 조율 브리핑 (예약) | `orca automations create --trigger weekdays --time 08:40 --workspace <환경 folder> --precheck "tasks.py --sync --fetch --changed-since <상태.json> …" --prompt "<읽기만: 줄마다 영향 판단 → 브리핑 파일 덮어쓰기 → 카드 comment + --unread>"`. precheck가 지난번과 같으면 에이전트를 띄우지 않는다(토큰 0). 가벼운 모델은 `--extra-agent-args="--model …"` |
+| 아침 조율 브리핑 (예약) | `orca automations create --name "아침 조율 브리핑" --provider claude --trigger "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=40" --workspace <환경 folder> --precheck "tasks.py --sync --fetch --changed-since <상태.json> …" --prompt "<읽기만: 줄마다 영향 판단 → 브리핑 파일 덮어쓰기 → 카드 comment + --unread>"`. precheck가 지난번과 같으면 에이전트를 띄우지 않는다(토큰 0). 가벼운 모델은 `--extra-agent-args="--model …"` |
 | 정리 (Close 뒤) | `orca worktree rm` (브랜치는 남는다). GUI 삭제의 "브랜치도 지울까?"는 push 안 한 커밋이 있으면 거절 |
 
 ## 쓸 만한 것과 안 맞는 것 (2026-12 조사)

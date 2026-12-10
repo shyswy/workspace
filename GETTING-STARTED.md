@@ -40,7 +40,7 @@ cp ~/work/_method/profile-template/{rules,profile,REPOS}.md ~/work/_env/
 | knowledge | `~/work/<그룹>/_local/knowledge/` |
 | push | `사람만` |
 
-`~/work/_env/rules.md`: `<method-root>`를 `~/work/_method`로, `<env-root>`를 `~/work/_env`로 바꾼다. `~/work/_env/REPOS.md`의 0장(그룹)과 1장(repo 목록)에 shop·api·web을 한 줄씩 적는다.
+`~/work/_env/rules.md`: 자리표시를 바꾼다 — `<workspace-root>` → `~/work`, `<method-root>` → `~/work/_method`, `<env-root>` → `~/work/_env`. `<이름>`(회사·팀 이름)과 `<worktree 도구 이름>`은 채우거나 그 줄을 지운다(도구가 없으면 "도구: git worktree"). `~/work/_env/REPOS.md`의 0장(그룹)과 1장(repo 목록)에 shop·api·web을 한 줄씩 적는다.
 
 ## 3. 규칙 연결 (2분)
 `~/.claude/CLAUDE.md`(없으면 만든다)에 한 줄:

@@ -157,6 +157,12 @@ def main(argv):
             days = int(next(it, "180"))
         elif a == "--fetch":
             do_fetch = True
+        elif a in ("-h", "--help"):
+            print(__doc__)
+            return 0
+        elif a.startswith("-"):
+            print(f"모르는 옵션: {a}\n" + __doc__, file=sys.stderr)
+            return 2
         else:
             roots.append(os.path.expanduser(a))
     if not roots:
