@@ -17,5 +17,5 @@
 | [0011](0011-coordinate-parallel-work-and-follow-base.md) | 병렬 작업 조율과 base 따라가기: 찾는 건 자동, 통합은 의도를 살려 작업 세션이, 방법은 skill이 고른다 | Accepted |
 | [0012](0012-decision-rationale-lives-in-git.md) | 결정의 "왜"는 git 안에: 주석 / 커밋 본문·trailer / MR / ADR(기준이 맞을 때만), repo 규칙 위치를 따른다 | Accepted |
 | [0013](0013-human-readable-report-and-share.md) | 한 일은 작업 보고(REPORT.md, MR 설명의 원본), 팀 지식은 공유 페이지를 제안 | Accepted |
-| [0014](0014-knowledge-notes-not-a-separate-kb.md) | 따로 지식베이스를 두지 않고, 있는 폴더에 출처·맞춰 본 커밋이 있는 지식 노트 + 낡음 검사 | Accepted |
-| [0015](0015-work-with-others-through-team-surfaces.md) | 같이 개발할 때 내 구조는 나만, 남과는 팀이 쓰는 접점(MR·커밋·ADR·트래커)으로만. 남의 브랜치 겹침은 읽어서 찾는다 | Accepted |
+| [0014](0014-knowledge-notes-not-a-separate-kb.md) | 따로 지식베이스를 두지 않고, 있는 폴더에 출처·맞춰 본 커밋이 있는 지식 노트 + 낡음 검사 | Proposed |
+| [0015](0015-work-with-others-through-team-surfaces.md) | 같이 개발할 때 내 구조는 나만, 남과는 팀이 쓰는 접점(MR·커밋·ADR·트래커)으로만. 남의 브랜치 겹침은 읽어서 찾는다 | Proposed |
