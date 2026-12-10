@@ -63,7 +63,8 @@
 | `per-task` | 작업마다 티켓을 만드는 팀 | 그 작업의 키 | 트래커 (SPEC `status:`는 시작·끝에만 맞춘다) | 그 티켓 |
 
 - 브랜치·커밋·MR에는 트래커 키가 있으면 넣고, 없으면 작업 ID를 쓴다. 팀 규칙이 있으면 팀 규칙이 우선이다.
-- SPEC `status:`는 `active | paused | done | dropped`만 쓰고 skill만 바꾼다. 진행 중 작업 목록은 `scripts/tasks.py`가 SPEC 머리말에서 만든다 (umbrella면 `--tracker <상위 키>`로 한 티켓 아래 작업만).
+- SPEC `status:`는 `todo | active | paused | done | dropped`만 쓰고 skill만 바꾼다. `todo`는 아직 시작 안 한 나중 작업이다(4장). 진행 중 작업 목록은 `scripts/tasks.py`가 SPEC 머리말에서 만든다 (`--todo` 나중 작업, umbrella면 `--tracker <상위 키>`로 한 티켓 아래 작업만).
+- task 폴더의 집은 그 작업의 주 repo가 속한 그룹이다. 그룹이 없는 일(환경, 방법론, 보고)은 환경 폴더에. 여러 그룹에 걸친 일도 하나만 만든다. 상태가 바뀌어도 폴더를 옮기지 않는다 [decisions/0010].
 - **할 일만 말하면 된다.** 에이전트가 repo·그룹을 찾고(코드 → repo manifest → 기존 SPEC·ADR → 트래커) "이렇게 만들까?"(작업 ID, 크기, repo, 트래커, 브랜치, worktree)를 한 번 제안한다. 승인되면 task 폴더·SPEC·worktree를 만들고, 도구가 지원하면 그 worktree에 작업 세션을 띄워 Explore·Spec을 이어간다. 사람 확인은 이 구조 제안과 ③의 계획 승인 두 번이다.
 - skill: `task-start`
 
@@ -123,7 +124,8 @@
 작업 중에 다른 문제를 보면 판단은 하나다: **지금 작업의 수용 기준을 맞추는 데 필요한가?**
 - 필요하다 → 지금 고친다. 단, 별도 커밋으로.
 - 아니다 → 그룹 inbox 한 곳에 한 줄 남기고 하던 일을 계속한다: `- [ ] YYYY-MM-DD (출처: <작업 ID>) 내용 — 어디서 봤는지`.
-- inbox는 주 1회 비운다: 새 작업으로 만들거나(트래커 모드에 따라 등록), 바로 하거나, 버린다. 버리는 것도 정상이다.
+- **범위가 잡힌 나중 일**(분석은 했고 구현·도입 검토는 나중)은 inbox 한 줄로 줄이지 않고 task 폴더 + SPEC `status: todo`로 빼 둔다. worktree와 브랜치는 시작할 때 만든다 [decisions/0009].
+- inbox는 주 1회 비운다: 새 작업(`todo`)으로 만들거나(트래커 모드에 따라 등록), 바로 하거나, 버린다. 버리는 것도 정상이다.
 - 이 규칙의 원리는 "발견한 곳을 링크로 남기고 하던 일로 돌아온다"이다 [의견: Beads `discovered-from`]. 한 곳에만 쓰기 때문에 흩어지지 않는다.
 - skill: `task-capture`
 

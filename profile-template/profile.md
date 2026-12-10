@@ -13,8 +13,8 @@
 | task-id-format | `YYYY-MM-<짧은-이름>` (영문 소문자, 숫자, `-`) | 작업의 이름. task 폴더 이름이 된다 |
 | branch-format | `<type>/<트래커 키 또는 작업 ID>-<짧은-이름>` (type: feature, bugfix, hotfix) | 팀 규칙이 있으면 팀 규칙 |
 | workspace-root | `~/work` | 원본 clone을 `<workspace-root>/<그룹>/<repo>`에 둔다 |
-| task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/` | 작업 문서 (git 밖) |
-| task-list | `python3 -I <방법론 repo>/scripts/tasks.py <workspace-root>/*/_local/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
+| task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/`. 그룹이 없는 일은 `<환경 폴더>/task/<작업 ID>/` | 작업 문서 (git 밖). 집 = 주 repo의 그룹 (decisions/0010) |
+| task-list | `python3 -I <방법론 repo>/scripts/tasks.py <workspace-root>/*/_local/task <환경 폴더>/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
 | inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
 | adr | 팀 결정: 각 repo의 `docs/adr/` (없으면 팀 규칙 확인) / 개인 결정: `<workspace-root>/<그룹>/_local/decisions/` | |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |

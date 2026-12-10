@@ -2,6 +2,11 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.4.0 나중 작업과 task 위치 (decisions/0009, 0010)
+- 상태 `todo`: 범위가 잡힌 나중 일(분석 끝, 적용·도입 검토는 나중)을 task 폴더 + SPEC으로 빼 둔다. worktree는 시작할 때. `task-capture`가 만들고 `task-start`가 시작한다.
+- task 위치: 집은 주 repo의 그룹(컨텍스트 옆), 그룹 없는 일은 환경 폴더. 전체 목록은 생성. 근거: meta repo 패턴(계획은 다루는 repo 묶음 꼭대기)과 PARA(집은 하나, 관계는 링크·태그).
+- `tasks.py`: `todo`, `--todo`, `--group`, 그룹 열, SPEC.md가 없으면 README.md 머리말.
+
 ## 2026-12-10 — 0.3.0 할 일만 말하면 시작
 - `task-start`: 어느 세션에서 불러도 같은 절차. repo·그룹을 스스로 찾는 순서(말 → manifest → 원본 grep → 기존 SPEC·ADR → 트래커), "이렇게 만들까?" 구조 제안 한 번 → 승인 뒤 묻지 않고 task 폴더·SPEC·worktree 생성 → `session-launch`로 작업 세션을 띄워 조사·SPEC·계획 승인. 사람 확인은 구조 제안과 계획 승인 두 번. 새 repo·새 그룹이 필요하면 제안에 넣는다.
 - AGENTS.md 한 줄: 스스로 찾고, 구조를 한 번 제안하고, 모르는 것만 묶어서 묻는다.

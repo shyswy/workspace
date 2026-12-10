@@ -12,3 +12,5 @@
 | [0006](0006-agents-md-core-thin-adapters.md) | 규칙 원본은 AGENTS.md, 도구별 어댑터는 얇게 | Accepted |
 | [0007](0007-method-evolves-by-retro.md) | 방법론은 월 1회 retro와 ADR·CHANGELOG로 고친다 | Accepted |
 | [0008](0008-local-task-id-and-tracker-mode.md) | 작업 단위는 로컬 작업 ID, 트래커 연결은 `tracker-mode`(off / umbrella / per-task)로 고른다 | Accepted |
+| [0009](0009-todo-status-for-later-work.md) | 나중 작업은 상태 `todo`(worktree 없이 SPEC만). 상태값 다섯 개 | Accepted |
+| [0010](0010-task-docs-live-with-their-context.md) | 작업 문서는 그 그룹 옆에, 전체 목록은 생성 | Accepted |

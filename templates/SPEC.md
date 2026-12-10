@@ -2,7 +2,7 @@
 id: 2026-01-short-name        # 작업 ID = 이 폴더 이름. 형식은 프로필 task-id-format
 title: 한 줄 제목
 size: S                       # S | M | L
-status: active                # active | paused | done | dropped. skill만 바꾼다
+status: active                # todo | active | paused | done | dropped. skill만 바꾼다
 tracker:                      # 선택. 트래커 키(umbrella면 상위 키). 없으면 비운다
 tracker-mode:                 # 선택. 비우면 프로필 기본값. off | umbrella | per-task
 repo: service-a               # L이면 쉼표로 나열
