@@ -23,9 +23,9 @@ description: 개발 작업을 시작하거나 이어간다. 사용자가 할 일
 ## 2. 이미 있는 작업이면 (이어가기)
 `<task-root>/<작업 ID>/`가 있으면 만들지 않고 읽는다.
 1. `handoff.md` → `SPEC.md` 순서로 읽는다.
-2. 작업 폴더(worktree)에서 `git status -sb`, `git log --oneline -10`, base 대비 커밋 수를 본다.
+2. 작업 폴더(worktree)에서 `git fetch origin`, `git status -sb`, `git log --oneline -10`, base 대비 커밋 수를 본다. `task-list --sync`에서 이 작업 줄(base 앞섬, 충돌, 겹침, 선행, 계획)을 본다. 줄이 있으면 `task-sync` 1~2(영향 판단)까지 하고 보고에 넣는다. 통합은 보고 뒤 `task-sync`로 바로 이어서 한다(방법은 skill이 고른다).
 3. `tracker:`가 있고 `tracker-access`가 있으면 그 티켓의 상태·최근 댓글을 읽는다.
-4. `status: todo`(나중 작업을 시작)면 SPEC의 내용을 3.1 근거로 써서 3.2 구조 제안부터 한다. 승인되면 3.3(task 폴더는 이미 있으니 worktree만)과 3.5를 하고 `status: active`로 바꾼다.
+4. `status: todo`(나중 작업을 시작)거나 오래 멈췄던 `paused`면 먼저 `task-sync` 7(계획 다시 확인: 유효 / 고쳐야 함 / 이미 반영됨 / 버림)을 한다. 그다음 SPEC의 내용을 3.1 근거로 써서 3.2 구조 제안부터 한다. 승인되면 3.3(task 폴더는 이미 있으니 worktree만)과 3.5를 하고 `status: active`로 바꾼다.
 5. SPEC에 아직 계획이 없으면(머리말과 문제만 있으면) 3.6부터 이어서 한다. 계획 승인을 이미 받았으면 보고하고 다음 할 일을 묻는다.
 6. 보고: 지금 상태 3줄, handoff의 다음 할 일, handoff 이후 달라진 것(새 커밋, 미커밋 변경), 열린 질문.
 7. 지금 세션이 그 worktree가 아니면 3.5처럼 작업 세션으로 넘길지 묻는다.
@@ -65,7 +65,7 @@ description: 개발 작업을 시작하거나 이어간다. 사용자가 할 일
 
 ### 3.3 만들기 (승인 후, 묻지 않고)
 1. (필요하면) 새 그룹·새 repo: 프로필 `worktree`가 가리키는 방법대로 만들고 manifest에 한 줄 추가.
-2. task 폴더: `<task-root>/<작업 ID>/SPEC.md`를 `<method-root>/templates/SPEC.md`로 만들고 머리말을 채운다(`status: active`). 크기에 안 맞는 절은 지운다. "문제"에 사용자가 한 말과 3.1 근거를 몇 줄.
+2. task 폴더: `<task-root>/<작업 ID>/SPEC.md`를 `<method-root>/templates/SPEC.md`로 만들고 머리말을 채운다(`status: active`, `base`, `planned-at`=지금 `origin/<base>` 커밋, 아는 만큼 `touches`·`depends`). 크기에 안 맞는 절은 지운다. "문제"에 사용자가 한 말과 3.1 근거를 몇 줄.
 3. worktree: 프로필 `worktree` 방법으로 만든다. 만든 경로를 SPEC `worktree:`에 적는다.
 4. 하나라도 실패하면 거기서 멈추고, 만든 것과 실패한 명령·오류를 보고한다. 반쯤 만든 것을 지우지 않는다.
 
@@ -79,7 +79,7 @@ description: 개발 작업을 시작하거나 이어간다. 사용자가 할 일
 
 ### 3.6 조사 → SPEC → 계획 승인 (작업 세션에서, 사람 확인 2)
 1. **Explore (읽기만)**: 관련 코드, 팀 규칙, 기존 ADR, 관련 repo(읽기만). 넓으면 서브에이전트에 나눠 요약만 받는다. 결과는 SPEC "배경"에 근거 등급과 함께 몇 줄로.
-2. **SPEC**: 크기만큼만. 버그면 재현 테스트를 먼저 정한다. 수용 기준과 범위 밖은 꼭 쓴다(M·L).
+2. **SPEC**: 크기만큼만. 버그면 재현 테스트를 먼저 정한다. 수용 기준과 범위 밖은 꼭 쓴다(M·L). 조사로 알게 된 `touches`(바꿀 경로·모듈)와 `depends`를 머리말에 채우고 `task-list --sync`를 한 번 돌려 다른 작업과 겹치면 계획에 머지 순서를 적는다.
 3. **질문**: 남은 모호한 점을 한 번에 묶어서(최대 5개, 선택지와 추천).
 4. **승인 요청**: SPEC 요약과 계획을 보여준다. **승인 전에는 구현하지 않는다.** per-task면 승인 뒤 티켓 상태를 진행 중으로 바꿀지 묻는다.
 

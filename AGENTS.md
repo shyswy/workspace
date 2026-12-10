@@ -8,7 +8,7 @@
 - 순서: 읽기만 하는 조사 → 계획·SPEC 사람 승인 → 실패하는 테스트 → 작은 커밋 구현 → 자동 검증 → 새 세션 리뷰 → MR(사람이 merge) → DoD 확인.
 - 할 일만 들어도 repo·그룹·worktree는 스스로 찾는다(코드 → repo manifest → 기존 SPEC·ADR → 트래커). 만들기 전에 구조를 한 번 제안하고, 승인되면 묻지 않고 만든다. 그래도 모르는 것만 묶어서 묻는다.
 - 승인된 범위 밖은 하지 않는다. 범위가 바뀌면 멈추고 묻는다.
-- 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`.
+- 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 조율·base 따라가기 `task-sync`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`.
 
 ## 검증
 - 완료는 테스트·타입·lint·계약 테스트가 정한다. 실행한 명령과 결과를 보고하고, 못 돌린 검사는 못 돌렸다고 쓴다.
@@ -25,6 +25,7 @@
 
 ## 세션
 - 쓰기 세션은 브랜치 하나에 하나. 조사·리뷰는 병렬 가능. 리뷰는 작성 세션이 아닌 새 세션이 SPEC과 diff만 보고 한다.
+- 기준 브랜치가 움직이거나 다른 작업과 겹치면 `task-sync`: 영향을 커밋마다 판단하고, 방법(rebase·merge·cherry-pick)은 스스로 골라 근거를 보고한다. 충돌은 양쪽 의도를 다 살려 풀고, 못 살리면 멈추고 묻는다. 다시 시작하는 계획은 지금 코드에 비춰 다시 확인한다.
 - 여러 repo: 읽기는 cross-repo, 쓰기는 repo별. 같은 브랜치 이름, repo별 MR을 서로 링크한다.
 
 ## 안전

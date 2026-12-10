@@ -9,7 +9,7 @@ description: 세션을 끝내거나 다른 세션·에이전트에 넘길 때 �
 
 값: 회사 프로필의 `task-root`, `tracker-mode`, `worklog`. 양식: `<method-root>/templates/handoff.md`.
 
-1. **사실 모으기** (읽기만): 작업 폴더에서 `git status -sb`, `git log --oneline` (base 이후), 마지막으로 돌린 검증 명령과 결과(이 세션 기록에서), SPEC의 수용 기준 중 끝난 것.
+1. **사실 모으기** (읽기만): 작업 폴더에서 `git status -sb`, `git log --oneline` (base 이후), `git rev-list --count HEAD..origin/<base>`(base가 얼마나 앞섰나, fetch 뒤), 마지막으로 돌린 검증 명령과 결과(이 세션 기록에서), SPEC의 수용 기준 중 끝난 것.
 2. **미커밋 변경 처리 제안**: 있으면 `wip:` 커밋을 제안한다(push는 하지 않는다). 사용자가 거절하면 handoff에 무엇이 미커밋인지 쓴다.
 3. **덮어쓰기**: `<task-root>/<작업 ID>/handoff.md`를 양식대로 새로 쓴다. 이전 내용에 덧붙이지 않는다. 이전 handoff의 "버린 시도" 중 아직 의미 있는 것은 옮긴다.
    - "왜"는 SPEC·ADR·커밋 메시지에 없는 판단만. 있으면 링크.

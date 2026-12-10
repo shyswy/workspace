@@ -22,6 +22,7 @@
 | session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다 |
 | protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
+| integrate | (예) 팀이 허용하는 통합 방법: 내 브랜치 rebase 허용, 강제 push(`--force-with-lease`) 허용 여부, MR 머지 방식(merge commit / squash / fast-forward). 없으면 비움 | `task-sync`가 rebase·merge·cherry-pick을 고를 때 먼저 본다. 비면 skill 기본값 |
 | review-session | (예) 새 터미널에서 새 에이전트 세션, 또는 리뷰 전용 도구 | 작성 세션과 다른 세션 |
 | team-rules | (예) repo 안 `AGENTS.md`, 팀 AI 개발 절차 폴더 | 개인 방법론보다 우선 |
 | retro-log | (예) `<환경 문서 폴더>/context/YYYY-MM-retro.md` | 월 1회 retro 결과 |

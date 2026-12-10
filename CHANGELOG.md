@@ -2,6 +2,12 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.5.0 병렬 작업 조율과 base 따라가기 (decisions/0011)
+- skill `task-sync`: 기준 브랜치에 들어온 커밋마다 영향을 나누고(무관 / 같은 파일 / 기대는 것 / 규칙·구조 / 이미 반영 / 반대 방향), rebase·merge·cherry-pick을 상황표로 스스로 골라, 안전장치(`wip:` 커밋, 로컬 `backup/*`) 뒤 양쪽 의도를 살려 충돌을 풀고 전체 검증·`range-diff`로 확인한다. 작업끼리 겹침·충돌은 머지 순서로, 낡은 계획은 항목별 다시 확인(유효 / 고쳐야 함 / 이미 반영됨 / 버림)으로.
+- `tasks.py --sync`(읽기만): base 앞섬과 우리 영역 커밋, `git merge-tree` 충돌(base와, 작업끼리), 겹치는 영역, 계획 뒤 바뀐 영역, 끝났거나 없는 선행. self-test가 임시 git repo로 검사한다.
+- SPEC 머리말 `base`, `planned-at`, `touches`, `depends`, 절 "통합 메모". 프로필 `integrate`.
+- task-start(이어갈 때 조율 줄 확인, todo·paused 다시 확인), task-review(양립), task-close(머지 뒤 겹치는 작업에 알림), task-handoff(base 앞섬), task-capture(todo에 planned-at). AGENTS.md 한 줄, METHOD 6장 "조율", ⑧ Ship.
+
 ## 2026-12-10 — 0.4.0 나중 작업과 task 위치 (decisions/0009, 0010)
 - 상태 `todo`: 범위가 잡힌 나중 일(분석 끝, 적용·도입 검토는 나중)을 task 폴더 + SPEC으로 빼 둔다. worktree는 시작할 때. `task-capture`가 만들고 `task-start`가 시작한다.
 - task 위치: 집은 주 repo의 그룹(컨텍스트 옆), 그룹 없는 일은 환경 폴더. 전체 목록은 생성. 근거: meta repo 패턴(계획은 다루는 repo 묶음 꼭대기)과 PARA(집은 하나, 관계는 링크·태그).
