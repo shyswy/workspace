@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True  # 공개 repo에 __pycache__를 만들지 않게
 HERE = os.path.dirname(os.path.realpath(__file__))
 spec = importlib.util.spec_from_file_location("tasks", os.path.join(HERE, "..", "..", "..", "scripts", "tasks.py"))
 tasks = importlib.util.module_from_spec(spec)

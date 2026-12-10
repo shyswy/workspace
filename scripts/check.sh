@@ -5,6 +5,7 @@
 #  3. markdown 상대 링크가 가리키는 파일이 있다, templates/SPEC.md 머리말이 tasks.py와 맞는다
 #  4. 금지어 검사: WS_DENYLIST(한 줄에 정규식 하나, 이 repo 밖의 private 파일)의 패턴이 tracked 파일과 커밋 작성자에 없다
 #  5. 원본 보호 hook 테스트
+#  6. tasks.py·kb.py 자기 검사, skill 트리거 겹침, 추적 중인 바이트코드
 # 사용: WS_DENYLIST=~/path/public-denylist.txt scripts/check.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -45,7 +46,12 @@ EOF
 [ -z "$links" ] && say "ok   상대 링크" || { bad "깨진 링크:"; echo "$links"; }
 
 spec=$(python3 -I scripts/tasks.py --self-test)
-[ -z "$spec" ] && say "ok   SPEC 양식 머리말" || { bad "SPEC 양식:"; echo "$spec"; }
+[ -z "$spec" ] && say "ok   SPEC 양식 머리말, 조율 검사" || { bad "SPEC 양식:"; echo "$spec"; }
+note=$(python3 -I scripts/kb.py --self-test)
+[ -z "$note" ] && say "ok   NOTE 양식 머리말, 낡음 검사" || { bad "NOTE 양식:"; echo "$note"; }
+ov=$(python3 -I scripts/skill-overlap.py skills)
+[ -z "$ov" ] && say "ok   skill 트리거 겹침 없음" || { bad "skill 트리거 겹침 (scripts/skill-overlap.py):"; echo "$ov"; }
+[ -z "$(git ls-files '*.pyc' '*__pycache__*')" ] && say "ok   바이트코드 추적 안 함" || bad "추적 중인 .pyc/__pycache__"
 
 if [ -n "${WS_DENYLIST:-}" ]; then
   if [ -r "$WS_DENYLIST" ]; then

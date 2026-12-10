@@ -2,6 +2,13 @@
 
 형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
 
+## 2026-12-10 — 0.7.0 지식 노트, 같이 개발하기, push 안내 (decisions/0014, 0015)
+- 지식 노트: 양식 `templates/NOTE.md`(출처, 확신, `verified-at`), `scripts/kb.py`(색인, `--find`, `--stale`: 맞춰 본 커밋 뒤 출처 경로가 바뀌었나·오래됨·확인 필요). `task-close` 5번이 남을 사실을 노트로, `task-start` Explore가 노트를 먼저 읽는다. 따로 지식베이스(위키·RAG)를 두지 않는다.
+- 같이 개발하기: `tasks.py --sync`에 `타인`(최근 남의 원격 브랜치와 내 영역 겹침·충돌, 작성자, 내 다른 브랜치 구분, `--others-days`), MR 양식 `templates/MR.md`(팀 독자용, 로컬 경로·작업 ID 없음), `task-sync`의 공유 브랜치 확인과 타인 줄 처리(메시지 초안, 보내는 건 사람). METHOD 6장 "같이 개발하기".
+- `tasks.py --sync`에 `push`: push 안 한 커밋과 붙여넣을 명령(다시 쓴 이력은 `--force-with-lease=<브랜치>:<원격 커밋>`), `wip:`가 있으면 정리 먼저. push는 사람이 한다.
+- `scripts/skill-overlap.py`: 설치된 skill들의 트리거 문구 겹침. 동작이 다른 skill끼리 겹치던 `task-close`("완료 처리", "close", "done")·`task-handoff`("handoff") 문구를 좁혔다. check.sh가 이 repo skills끼리 겹침을 본다.
+- `__pycache__`를 추적에서 빼고 `.gitignore`, SessionStart hook이 바이트코드를 쓰지 않게.
+
 ## 2026-12-10 — 0.6.1 세션 시작 작업 상태, 입구 문서 정리
 - Claude Code 어댑터 `hooks/session-task-status.py`(SessionStart): worktree에 맞는 작업의 상태·git 앞뒤·다음 할 일을 세션 시작 때 넣는다. `tasks.py`를 재사용.
 - README의 skills·흐름을 9개 기준으로, Kiro 어댑터에 공개 저장소 링크 주의.

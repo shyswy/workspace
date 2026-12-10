@@ -10,10 +10,13 @@
   python3 -I tasks.py --sync <task-root> ...          # 조율: base 변경·충돌·겹침·낡은 계획·끝난 선행 작업 (읽기만)
   python3 -I tasks.py --sync --fetch --changed-since <상태.json> <task-root> ...
       # 예약 실행 precheck용: repo마다 git fetch(원격 ref만 바뀐다) 뒤, 조율 줄이 지난번과 달라졌으면 exit 0, 같거나 없으면 exit 1
+  python3 -I tasks.py --sync --others-days 30 <task-root> ...  # 남의 원격 브랜치를 볼 기간(기본 14일, 0이면 안 봄)
   python3 -I tasks.py --self-test                     # 양식(templates/SPEC.md)이 파서와 맞는지 + 조율 검사
 <task-root>는 작업 폴더들이 들어 있는 폴더다(셸 glob 가능: ~/work/*/_local/task).
 그룹 = <task-root>가 `<그룹>/_reference/task`·`<그룹>/_local/task`면 <그룹>, 아니면 <task-root>의 상위 폴더 이름(예: `_env/task` → `_env`).
 머리말이 없는 폴더는 세어서 마지막에 알려 준다(다른 형식의 옛 작업일 수 있다).
+--sync 종류: 충돌, base(앞섬), push(대기 중인 커밋과 붙여넣을 명령), 선행, 계획, 겹침(내 작업끼리), 타인(남의 원격 브랜치와 겹침·충돌), 확인불가.
+push는 사람이 한다(에이전트 push가 막힌 환경이 있다). 이 도구는 명령만 만든다. `local/*` 브랜치와 `wip:` 커밋은 push 대상으로 안내하지 않는다.
 --sync는 --fetch가 없으면 fetch하지 않는다. 최신 원격을 보려면 먼저 `git fetch`. 작업 폴더가 없으면(todo) `<그룹>/<repo>` 원본 clone으로 본다.
 """
 import os
@@ -135,11 +138,82 @@ def conflicts(repo, a, b):
     return None  # 실행 실패 (공통 조상 없음, 옛 git 등)
 
 
+def push_plan(repo, base):
+    """push 안 한 커밋이 있으면 사람이 붙여넣을 명령을 포함한 한 줄. 없거나 안내하면 안 되는 브랜치면 None."""
+    br = git(repo, "symbolic-ref", "-q", "--short", "HEAD")[1]
+    if not br or br.startswith("local/") or br.startswith("backup/") or base.endswith("/" + br) or base == br:
+        return None
+    rc, up = git(repo, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    since = up if rc == 0 else base
+    ahead = git(repo, "log", "--format=%s", f"{since}..HEAD")[1].splitlines()
+    if not ahead:
+        return None
+    wip = [m for m in ahead if m.startswith("wip:")]
+    where = repo.replace(os.path.expanduser("~"), "~", 1)
+    if wip:
+        return f"push 전 정리 필요: `wip:` 커밋 {len(wip)}개 (작업 세션에서 커밋을 나눈 뒤 push)"
+    if rc != 0:
+        cmd = f"git -C {where} push -u origin {br}"
+        return f"원격 브랜치 없음, 커밋 {len(ahead)}개 → 사람이: `{cmd}`"
+    if git(repo, "merge-base", "--is-ancestor", up, "HEAD")[0] != 0:
+        ahead = git(repo, "log", "--format=%s", f"{base}..HEAD")[1].splitlines()
+        sha = git(repo, "rev-parse", up)[1]
+        rbr = up.split("/", 1)[1]
+        cmd = f"git -C {where} push --force-with-lease={rbr}:{sha} origin HEAD:{rbr}"
+        return f"이력을 다시 써서 원격과 갈라짐(rebase), 커밋 {len(ahead)}개 → 공유 브랜치가 아닌지 확인 후 사람이: `{cmd}`"
+    return f"push 안 한 커밋 {len(ahead)}개 → 사람이: `git -C {where} push`"
+
+
+def others(have, mine, days):
+    """남(내 작업 브랜치가 아닌)의 최근 원격 브랜치가 내 작업 영역과 겹치거나 충돌하는지. repo마다 최근 40개까지."""
+    notes, seen = [], {}
+    for t in have:
+        common = os.path.realpath(os.path.join(t["repo_dir"], git(t["repo_dir"], "rev-parse", "--git-common-dir")[1]))
+        seen.setdefault(common, []).append(t)
+    since = f"--since={days}.days" if days else None
+    for ts in seen.values():
+        repo = ts[0]["repo_dir"]
+        out = git(repo, "for-each-ref", "--sort=-committerdate", "--count=200",
+                  "--format=%(refname:short)|%(committerdate:unix)|%(authoremail)|%(authorname)", "refs/remotes/origin")[1]
+        me = git(repo, "config", "user.email")[1].lower()
+        cutoff = time.time() - days * 86400
+        bases = {t["base_ref"] for t in ts}
+        cands = []
+        for line in out.splitlines():
+            ref, when, mail, who = (line.split("|", 3) + ["", "", ""])[:4]
+            if me and mail.strip("<>").lower() == me:
+                who = "내 다른 브랜치"
+            short = ref.split("/", 1)[-1]
+            if ref in bases or short in ("HEAD", "") or ref == "origin" or short in mine or int(when or 0) < cutoff:
+                continue
+            cands.append((ref, int(when), who))
+        for ref, when, who in cands[:40]:
+            for t in ts:
+                base = t["base_ref"]
+                rc, mb = git(repo, "merge-base", base, ref)
+                if rc != 0 or git(repo, "merge-base", "--is-ancestor", ref, base)[0] == 0:
+                    continue  # 이미 base에 들어간 브랜치
+                theirs = set(git(repo, "diff", "--name-only", mb, ref)[1].splitlines())
+                area = t.get("changed", set()) | set(t["touches"])
+                both = sorted({p for p in theirs if under(p, area)} | {p for p in area if under(p, theirs)})
+                c = conflicts(t["repo_dir"], "HEAD", ref) if t["is_wt"] and both else None
+                if not both:
+                    continue
+                day = time.strftime("%m-%d", time.localtime(when))
+                msg = f"`{ref}` ({who}, {day}) 같은 영역: " + ", ".join(both[:6])
+                if c:
+                    msg += " · 합치면 충돌: " + ", ".join(c[:6])
+                msg += (" → 내 작업끼리 머지 순서 정하기" if who == "내 다른 브랜치" else
+                        " → 공유 채널(MR·이슈 댓글·메신저)로 순서·의도 맞추기, 남의 브랜치는 고치지 않는다")
+                notes.append(("타인", f"{t['group']}/{t['fm']['id']}", msg))
+    return notes
+
+
 def under(path, prefixes):
     return any(path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
-def sync(tasks):
+def sync(tasks, others_days=14):
     by_id = {t["fm"]["id"]: t for t in tasks}
     live = [t for t in tasks if t["fm"].get("status") in LIVE]
     notes = []
@@ -183,6 +257,9 @@ def sync(tasks):
                 note("충돌", t, f"{base}와 합치면 충돌: " + ", ".join(c[:8]))
             elif c is None:
                 note("확인불가", t, f"{base}와 merge-tree 실패")
+            p = push_plan(repo, base)
+            if p:
+                note("push", t, p)
         planned = fm.get("planned-at")
         if planned:
             if git(repo, "rev-parse", "--verify", "-q", planned + "^{commit}")[0] != 0:
@@ -215,6 +292,10 @@ def sync(tasks):
                 if c:
                     notes.append(("충돌", f"{a['group']}/{a['fm']['id']} ↔ {b['fm']['id']}",
                                   "서로 합치면 충돌: " + ", ".join(c[:8])))
+    if others_days:
+        mine = {t["fm"].get("branch") for t in tasks if t["fm"].get("branch")}
+        mine |= {git(t["repo_dir"], "symbolic-ref", "-q", "--short", "HEAD")[1] for t in have if t["is_wt"]}
+        notes += others(have, mine, others_days)
     return notes
 
 
@@ -252,7 +333,7 @@ def changed_since(notes, path):
 
 
 def print_sync(notes, n_live):
-    order = ["충돌", "base", "선행", "계획", "겹침", "확인불가"]
+    order = ["충돌", "base", "타인", "push", "선행", "계획", "겹침", "확인불가"]
     notes.sort(key=lambda x: order.index(x[0]))
     print("| 종류 | 작업 | 내용 |")
     print("|---|---|---|")
@@ -260,7 +341,7 @@ def print_sync(notes, n_live):
         print(f"| {kind} | {who} | {msg} |")
     print(f"\n살아 있는 작업(active·paused·todo) {n_live}개, 조율할 것 {len(notes)}개. fetch는 하지 않았다.")
     if notes:
-        print("처리: 작업 세션에서 task-sync (base 따라가기·계획 다시 확인), 상위 세션에서 머지 순서")
+        print("처리: 작업 세션에서 task-sync (base 따라가기·계획 다시 확인), 상위 세션에서 머지 순서. push 줄의 명령은 사람이 붙여넣는다")
 
 
 # ---------- 자기 검사 ----------
@@ -307,14 +388,20 @@ def git_test():
         with open(os.path.join(repo, "f.txt"), "w") as f:
             f.write("main\n")
         g("commit", "-qam", "main moved")
+        g("checkout", "-qb", "mate", "main~1")
+        with open(os.path.join(repo, "f.txt"), "w") as f:
+            f.write("mate\n")
+        g("commit", "-qam", "teammate")
+        g("update-ref", "refs/remotes/origin/mate", "mate")
         g("checkout", "-q", "work")
+        g("branch", "-qD", "mate")
         root = os.path.join(d, "grp", "_local", "task")
         os.makedirs(os.path.join(root, "t1"))
         with open(os.path.join(root, "t1", "SPEC.md"), "w") as f:
             f.write(f"---\nid: t1\nstatus: active\nrepo: r\nworktree: {repo}\nbase: main\ntouches: f.txt\ndepends: gone\n---\n")
         tasks, _ = collect([root])
         kinds = {k for k, _, _ in sync(tasks)}
-        want = {"충돌", "base", "선행"}
+        want = {"충돌", "base", "선행", "push", "타인"}
         if not want <= kinds:
             print(f"--sync 검사 실패: {sorted(want - kinds)}를 못 잡음")
             return 1
@@ -332,13 +419,15 @@ def main(argv):
     if "--self-test" in argv:
         return self_test()
     mode, tracker, group, roots = "open", None, None, []
-    do_fetch, state = False, None
+    do_fetch, state, odays = False, None, 14
     it = iter(argv)
     for a in it:
         if a in ("--all", "--todo", "--sync"):
             mode = a[2:]
         elif a == "--fetch":
             do_fetch = True
+        elif a == "--others-days":
+            odays = int(next(it, "14"))
         elif a == "--changed-since":
             state = next(it, None)
         elif a == "--tracker":
@@ -358,7 +447,7 @@ def main(argv):
             tasks = [t for t in tasks if t["fm"].get("tracker", "") == tracker]
         if do_fetch:
             fetch_all(tasks)
-        notes = sync(tasks)
+        notes = sync(tasks, odays)
         print_sync(notes, sum(t["fm"].get("status") in LIVE for t in tasks))
         for b in bad:
             print("주의: " + b)

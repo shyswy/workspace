@@ -22,10 +22,10 @@
 | 폴더 | 내용 |
 |---|---|
 | [skills/](skills/) | Agent Skills 형식 9개. `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(병렬 조율·base 따라가기), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 페이지), `task-close`(DoD 확인), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고) |
-| [templates/](templates/) | `SPEC.md`(S/M/L 겸용, 작업 폴더의 입구), `REPORT.md`(사람이 보는 작업 보고), `ADR.md`, `handoff.md`, `inbox.md` |
+| [templates/](templates/) | `SPEC.md`(S/M/L 겸용, 작업 폴더의 입구), `REPORT.md`(사람이 보는 작업 보고), `MR.md`(팀 독자용 MR 설명), `NOTE.md`(지식 노트), `ADR.md`, `handoff.md`, `inbox.md` |
 | [adapters/](adapters/) | [claude-code](adapters/claude-code/README.md)(import, skills 링크, 원본 보호 hook), [orca](adapters/orca/README.md)(worktree·세션 매핑), [vscode](adapters/vscode/README.md), [kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | 회사 프로필 뼈대와 만드는 순서 |
-| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, SPEC 양식, 링크, 금지어, hook 테스트), `tasks.py`(SPEC 머리말로 작업 목록·조율 표 생성), `change-map.py`(바뀐 것 요약) |
+| [scripts/](scripts/) | `install.sh`(skills 링크, 덮어쓰지 않음), `check.sh`(줄 수, frontmatter, SPEC 양식, 링크, 금지어, hook 테스트), `tasks.py`(SPEC 머리말로 작업 목록·조율 표: base·충돌·겹침·남의 브랜치·push 대기), `kb.py`(지식 노트 색인·낡음), `change-map.py`(바뀐 것 요약), `skill-overlap.py`(skill 트리거 겹침) |
 
 ## 설치 (Claude Code 기준)
 

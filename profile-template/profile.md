@@ -23,6 +23,8 @@
 | share | (예) 팀 공유 페이지 도구: 사내 위키, 채팅 도구의 페이지 기능. 없으면 비움(Markdown 파일로) | `task-report` B가 공유 자료를 만들 때 |
 | status-board | (예) 작업 도구의 카드·보드 상태를 바꾸는 명령. 없으면 비움 | skills가 작업 상태가 바뀔 때 한 줄 상태를 남긴다 |
 | report | `<task-root>/<작업 ID>/REPORT.md` | 작업 보고 (사람이 보는 요약, MR 설명의 원본) |
+| knowledge | `<workspace-root>/<그룹>/_local/knowledge/` (지식 노트, 양식 templates/NOTE.md). 색인·낡음: `python3 -I <method-root>/scripts/kb.py [--stale] <workspace-root>/*/_local` | `task-start` Explore가 먼저 읽고, `task-close`가 남을 사실을 쓴다 |
+| push | 사람만 / 에이전트 가능 (회사 정책으로 에이전트 push가 막혔으면 "사람만". 막힌 명령을 다른 형태로 우회하지 않는다) | `task-sync`·`tasks.py --sync`의 push 줄이 붙여넣을 명령을 준다 |
 | protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
 | integrate | (예) 팀이 허용하는 통합 방법: 내 브랜치 rebase 허용, 강제 push(`--force-with-lease`) 허용 여부, MR 머지 방식(merge commit / squash / fast-forward). 없으면 비움 | `task-sync`가 rebase·merge·cherry-pick을 고를 때 먼저 본다. 비면 skill 기본값 |
