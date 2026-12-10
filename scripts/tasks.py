@@ -196,13 +196,18 @@ def others(have, mine, days):
                 theirs = set(git(repo, "diff", "--name-only", mb, ref)[1].splitlines())
                 area = t.get("changed", set()) | set(t["touches"])
                 both = sorted({p for p in theirs if under(p, area)} | {p for p in area if under(p, theirs)})
-                c = conflicts(t["repo_dir"], "HEAD", ref) if t["is_wt"] and both else None
                 if not both:
                     continue
+                c = conflicts(t["repo_dir"], "HEAD", ref) if t["is_wt"] else None
+                # 그 브랜치가 기준과 이미 충돌하는 파일은 내 작업 탓이 아니다(그쪽이 base를 따라갈 몫)
+                pre = set(conflicts(repo, base, ref) or []) if c else set()
+                ours = [f for f in (c or []) if f not in pre]
                 day = time.strftime("%m-%d", time.localtime(when))
                 msg = f"`{ref}` ({who}, {day}) 같은 영역: " + ", ".join(both[:6])
-                if c:
-                    msg += " · 합치면 충돌: " + ", ".join(c[:6])
+                if ours:
+                    msg += " · 합치면 충돌: " + ", ".join(ours[:6])
+                if pre & set(c or []):
+                    msg += " · (그 브랜치는 기준과 이미 충돌: " + ", ".join(sorted(pre & set(c))[:4]) + ", 내 작업과 무관)"
                 msg += (" → 내 작업끼리 머지 순서 정하기" if who == "내 다른 브랜치" else
                         " → 공유 채널(MR·이슈 댓글·메신저)로 순서·의도 맞추기, 남의 브랜치는 고치지 않는다")
                 notes.append(("타인", f"{t['group']}/{t['fm']['id']}", msg))
@@ -404,6 +409,10 @@ def git_test():
         want = {"충돌", "base", "선행", "push", "타인"}
         if not want <= kinds:
             print(f"--sync 검사 실패: {sorted(want - kinds)}를 못 잡음")
+            return 1
+        mate = [m for k, _, m in sync(tasks) if k == "타인"]
+        if not mate or "합치면 충돌" in mate[0] or "이미 충돌" not in mate[0]:
+            print(f"타인 충돌 검사 실패: 기준과 이미 충돌하는 파일을 내 작업 충돌로 셈 ({mate})")
             return 1
         st = os.path.join(d, "state.json")
         notes = sync(tasks)
