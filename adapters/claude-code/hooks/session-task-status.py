@@ -62,7 +62,7 @@ def main(argv):
         if behind not in ("0", "?"):
             msg += " → 이어가기 전에 task-sync로 영향 확인"
         print(msg)
-    for name in ("handoff.md", "RESUME.md"):
+    for name in ("handoff.md", "RESUME.md"):  # RESUME.md: 옛 형식 인계 파일도 읽는다
         steps = next_steps(os.path.join(d, name))
         if steps:
             print(f"- {name} 다음 할 일: " + " / ".join(s.lstrip('-*0123456789. ') for s in steps))

@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | workbench | 개인: 일하는 체계 | `<workspace-root>/_*` | 환경 폴더 | 회사 환경·프로필, 방법론 repo, skill repo, 보고 |
 | product-a | 프로젝트: 제품 컨텍스트 | `<workspace-root>/product-a` | 그룹 폴더 | product-a repo |
-| study | 개인: 학습·실험 | `<workspace-root>/study` | 그룹 폴더 | 지식베이스, 버릴 실험 |
+| study | 개인: 학습·실험 | `<workspace-root>/study` | 그룹 폴더 | 학습 노트, 버릴 실험 |
 
 규칙: 등록한 것은 모두 정확히 한 그룹에 / 그룹 이름 = 폴더 이름 / 두 그룹에서 쓰는 repo는 한 곳에만 clone / 새 그룹은 같이 읽어야 하는 repo 묶음(컨텍스트)이 다를 때만 / 새 repo·그룹은 사용자 확인 후, 이 표와 1장을 같이 고친다. 가능하면 검사 스크립트로 어긋남을 찾는다.
 
@@ -39,3 +39,9 @@ service-a → shared-lib    submodule
 |---|---|---|---|
 | service-a | `npm ci` | `npm test && npm run lint && npx tsc --noEmit` | 통합 테스트는 Docker 필요 |
 | web-a | `pnpm install --frozen-lockfile` | `pnpm test && pnpm lint` | |
+
+## 5. 결정 기록 위치
+`decision-record`가 읽고, 새로 정한 위치를 여기에 적는다(다시 묻지 않게). 없는 repo는 기본값: 커밋 본문 + MR, ADR 폴더는 MR로 제안.
+| repo | 위치 | 이름 규칙 | 커밋 형식 | 확인 날짜 |
+|---|---|---|---|---|
+| service-a | `docs/adr/` | `NNNN-slug.md` | Conventional Commits | YYYY-MM-DD |

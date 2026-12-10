@@ -52,9 +52,8 @@ def main(argv):
         return 2
 
     dirs, kinds = {}, {}
-    for line in git(repo, "diff", "--numstat", mb, "HEAD").splitlines():
+    for line in git(repo, "diff", "--numstat", "--no-renames", mb, "HEAD").splitlines():
         add, rem, path = line.split("\t", 2)
-        path = path.split(" => ")[-1].rstrip("}")
         a = int(add) if add.isdigit() else 0
         r = int(rem) if rem.isdigit() else 0
         key = "/".join(path.split("/")[:depth]) if "/" in path else "(루트)"

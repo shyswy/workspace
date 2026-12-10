@@ -38,7 +38,7 @@ description: 병렬 작업과 기준 브랜치를 맞춘다. 기준 브랜치(or
 | 상황 | 방법 | 이유 |
 |---|---|---|
 | 우리 브랜치를 아직 push 안 함 (혹은 나만 쓰고 MR 전) | `git rebase origin/<base>` | 이력이 곧고 리뷰가 쉽다. base와 같은 패치는 git이 알아서 뺀다 |
-| push했고 나만 쓰는 브랜치 | rebase 후 `git push --force-with-lease` **(push는 사람 확인)**. 팀이 강제 push를 싫어하면 merge | MR diff가 깨끗해진다 |
+| push했고 나만 쓰는 브랜치 | rebase 후 `--force-with-lease` push (push 명령은 5번 방식으로). 팀이 강제 push를 싫어하면 merge | MR diff가 깨끗해진다 |
 | 다른 사람도 커밋하는 공유 브랜치 | `git merge origin/<base>` (이력을 다시 쓰지 않는다) | 남의 커밋을 바꾸지 않는다 |
 | 우리 커밋 일부가 이미 반영됐거나, 커밋이 많고 섞여 있다 | 새 브랜치를 origin/<base>에서 따서 필요한 커밋만 `cherry-pick` (또는 `rebase -i` 없이 `rebase --onto`) | 버릴 커밋을 확실히 뺀다 |
 | base의 특정 수정 하나만 지금 필요하다 (나머지는 아직 받으면 안 된다) | 그 커밋만 `cherry-pick -x` | 범위를 좁힌다. 나중 rebase 때 git이 같은 패치를 뺀다 |
@@ -60,7 +60,7 @@ description: 병렬 작업과 기준 브랜치를 맞춘다. 기준 브랜치(or
 
 ## 5. 끝나면 보고
 - 들어온 커밋 영향 표(2), 고른 방법과 이유(3), 충돌 파일과 푼 방식, 검증 명령과 결과, range-diff 요약, 남은 질문.
-- push는 사람이 한다(에이전트 push가 정책으로 막힌 환경이 있고, 막혔으면 다른 형태의 명령으로 돌아가지 않는다). `task-list --sync`의 `push` 줄 명령, 또는 같은 형식(`git -C <worktree> push …`, 다시 쓴 이력은 `--force-with-lease=<브랜치>:<원격 커밋>`)을 붙여넣게 준다. 안전장치 브랜치는 MR이 머지된 뒤 `task-close`가 정리를 제안한다.
+- push는 프로필 `push`를 따른다. `사람만`(값이 없을 때도)이면 명령만 주고, `에이전트 가능`이면 명령을 보여주고 확인받은 뒤 실행한다. 정책으로 막힌 명령은 다른 형태로 돌아가지 않는다. `task-list --sync`의 `push` 줄 명령, 또는 같은 형식(`git -C <worktree> push …`, 다시 쓴 이력은 `--force-with-lease=<브랜치>:<원격 커밋>`)을 붙여넣게 준다. 안전장치 브랜치는 MR이 머지된 뒤 `task-close`가 정리를 제안한다.
 
 ## 6. 다른 작업과 조율 (상위 세션도 가능, 읽기만)
 `task-list --sync`의 줄마다:

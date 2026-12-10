@@ -6,7 +6,7 @@
 - 작업 단위는 로컬 작업 ID(task 폴더 이름)다. 트래커 키는 선택이고, 연결은 프로필 `tracker-mode`(off / umbrella / per-task)를 따른다. SPEC `status:`는 skill만 바꾸고, 상태 목록 문서는 손으로 만들지 않는다.
 - 크기를 먼저 정한다. S: 버그·하루 안(재현 테스트 + 짧은 계획) / M: repo 1개 기능(SPEC 1장) / L: 여러 repo·설계 판단(상위 SPEC + ADR + 계약 테스트).
 - 순서: 읽기만 하는 조사 → 계획·SPEC 사람 승인 → 실패하는 테스트 → 작은 커밋 구현 → 자동 검증 → 새 세션 리뷰 → MR(사람이 merge) → DoD 확인.
-- 할 일만 들어도 repo·그룹·worktree는 스스로 찾는다(코드 → repo manifest → 기존 SPEC·ADR → 트래커). 만들기 전에 구조를 한 번 제안하고, 승인되면 묻지 않고 만든다. 그래도 모르는 것만 묶어서 묻는다.
+- 할 일만 들어도 repo·그룹·worktree는 스스로 찾는다(말 → repo manifest → 코드 → 기존 SPEC·ADR → 트래커). 만들기 전에 구조를 한 번 제안하고, 승인되면 묻지 않고 만든다. 그래도 모르는 것만 묶어서 묻는다.
 - 승인된 범위 밖은 하지 않는다. 범위가 바뀌면 멈추고 묻는다.
 - 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 조율·base 따라가기 `task-sync`, 보고·공유 `task-report`, 결정 기록·찾기 `decision-record`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`.
 
@@ -21,7 +21,7 @@
 ## 기록
 - 근거 등급: [확인] 직접 실행·읽음 / [추정] / [확인 필요]. AI 판단과 사람 결정을 구분해 쓴다.
 - 결정의 "왜"는 git 안에 남긴다(`decision-record`): 선택이 담긴 커밋은 본문에 왜·버린 대안, 여러 커밋에 걸치면 MR, 되돌리기 어려우면 repo 규칙 위치의 ADR(Proposed→Accepted→Superseded, 에이전트는 Proposed까지). Accepted ADR과 부딪히면 멈추고 묻는다.
-- 한 일은 사람이 한눈에 보게 `task-report`로 정리하고(REPORT.md, MR 설명의 원본), 팀이 다시 쓸 지식이 생기면 공유 페이지를 한 줄로 제안한다.
+- 한 일은 사람이 한눈에 보게 `task-report`로 정리하고(REPORT.md, MR 설명의 원본), 팀이 다시 쓸 지식이 생기면 둘 자리(위키·repo 문서·공유 페이지, METHOD 5장)를 한 줄로 제안한다.
 - handoff는 덮어쓴다: 상태, 다음 할 일, 왜, 버린 시도와 이유. 커밋·ADR에 있는 건 링크만.
 
 ## 세션
@@ -31,6 +31,6 @@
 
 ## 안전
 - 미커밋 변경을 버리지 않는다(reset --hard, checkout ., clean). 보류는 `wip:` 커밋, stash 보관 금지.
-- push·merge·배포·운영 데이터 쓰기·삭제·전역 설정 변경은 사람 확인 후.
+- push·merge·배포·운영 데이터 쓰기·삭제·전역 설정 변경은 사람 확인 후. push는 프로필 `push`를 따르고, 기본은 사람이 붙여넣을 명령만 준다.
 - 비밀값과 회사 정보를 외부 서비스나 공개 저장소에 보내지 않는다.
 - 같은 실수가 두 번이면 규칙 한 줄을 더하거나 hook·CI로 막는다. 이 파일은 40줄을 넘기지 않는다.

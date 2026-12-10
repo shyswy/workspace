@@ -213,8 +213,8 @@ def under(path, prefixes):
     return any(path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
-def sync(tasks, others_days=14):
-    by_id = {t["fm"]["id"]: t for t in tasks}
+def sync(tasks, others_days=14, every=None):
+    by_id = {t["fm"]["id"]: t for t in (every or tasks)}
     live = [t for t in tasks if t["fm"].get("status") in LIVE]
     notes = []
 
@@ -248,15 +248,15 @@ def sync(tasks, others_days=14):
             if behind not in ("", "0"):
                 watch = sorted(t["changed"] | set(touches))
                 hit = git(repo, "log", "--format=%h %s", f"HEAD..{base}", "--", *watch)[1].splitlines() if watch else []
-                msg = f"{base}가 {behind}커밋 앞섬. 우리 영역을 건드린 커밋 {len(hit)}개"
+                msg = f"기준 {base}: {behind}커밋 앞섬. 우리 영역을 건드린 커밋 {len(hit)}개"
                 if hit:
                     msg += ": " + "; ".join(hit[:5]) + (" …" if len(hit) > 5 else "")
                 note("base", t, msg + " → task-sync로 영향 보고 통합")
             c = conflicts(repo, base, "HEAD")
             if c:
-                note("충돌", t, f"{base}와 합치면 충돌: " + ", ".join(c[:8]))
+                note("충돌", t, f"기준 {base}에 합치면 충돌: " + ", ".join(c[:8]))
             elif c is None:
-                note("확인불가", t, f"{base}와 merge-tree 실패")
+                note("확인불가", t, f"기준 {base}에 대한 merge-tree 실패")
             p = push_plan(repo, base)
             if p:
                 note("push", t, p)
@@ -267,7 +267,7 @@ def sync(tasks, others_days=14):
             elif touches:
                 hit = git(repo, "log", "--format=%h %s", f"{planned}..{base}", "--", *touches)[1].splitlines()
                 if hit:
-                    note("계획", t, f"계획 뒤 {base}에서 touches 영역 커밋 {len(hit)}개: "
+                    note("계획", t, f"계획 뒤 기준 {base}에 touches 영역 커밋 {len(hit)}개: "
                          + "; ".join(hit[:5]) + (" …" if len(hit) > 5 else "") + " → 계획 다시 확인")
         if fm.get("status") == "todo" and not touches:
             note("계획", t, "touches 없음: base 변경·다른 작업과 겹치는지 못 봄")
@@ -332,14 +332,14 @@ def changed_since(notes, path):
     return [n for n in now if n not in old]
 
 
-def print_sync(notes, n_live):
+def print_sync(notes, n_live, fetched=False):
     order = ["충돌", "base", "타인", "push", "선행", "계획", "겹침", "확인불가"]
     notes.sort(key=lambda x: order.index(x[0]))
     print("| 종류 | 작업 | 내용 |")
     print("|---|---|---|")
     for kind, who, msg in notes:
         print(f"| {kind} | {who} | {msg} |")
-    print(f"\n살아 있는 작업(active·paused·todo) {n_live}개, 조율할 것 {len(notes)}개. fetch는 하지 않았다.")
+    print(f"\n살아 있는 작업(active·paused·todo) {n_live}개, 조율할 것 {len(notes)}개. " + ("원격은 방금 fetch했다." if fetched else "fetch는 하지 않았다(원격은 마지막 fetch 기준)."))
     if notes:
         print("처리: 작업 세션에서 task-sync (base 따라가기·계획 다시 확인), 상위 세션에서 머지 순서. push 줄의 명령은 사람이 붙여넣는다")
 
@@ -415,6 +415,11 @@ def git_test():
 
 # ---------- 목록 ----------
 
+def short(path):
+    home = os.path.expanduser("~")
+    return "~/" + os.path.relpath(path, home) if path.startswith(home + os.sep) else path
+
+
 def main(argv):
     if "--self-test" in argv:
         return self_test()
@@ -439,7 +444,8 @@ def main(argv):
     if not roots:
         print(__doc__)
         return 2
-    tasks, skipped = collect(roots, group)
+    every, skipped = collect(roots)
+    tasks = [t for t in every if not group or t["group"] == group]
     bad = [f"{t['group']}/{t['fm']['id']}: status '{t['fm'].get('status', '')}'"
            for t in tasks if t["fm"].get("status", "") not in STATUSES]
     if mode == "sync":
@@ -447,8 +453,8 @@ def main(argv):
             tasks = [t for t in tasks if t["fm"].get("tracker", "") == tracker]
         if do_fetch:
             fetch_all(tasks)
-        notes = sync(tasks, odays)
-        print_sync(notes, sum(t["fm"].get("status") in LIVE for t in tasks))
+        notes = sync(tasks, odays, every)
+        print_sync(notes, sum(t["fm"].get("status") in LIVE for t in tasks), do_fetch)
         for b in bad:
             print("주의: " + b)
         if state:
@@ -468,8 +474,8 @@ def main(argv):
         newest = max(os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d))
         rows.append([t["group"], fm["id"], st, fm.get("size", ""), fm.get("tracker", "") or "-",
                      fm.get("repo", ""), time.strftime("%Y-%m-%d", time.localtime(newest)),
-                     fm.get("title", ""), os.path.relpath(d, os.path.expanduser("~"))])
-    head = ["group", "id", "status", "size", "tracker", "repo", "updated", "title", "folder(~/)"]
+                     fm.get("title", ""), short(d)])
+    head = ["group", "id", "status", "size", "tracker", "repo", "updated", "title", "folder"]
     print("| " + " | ".join(head) + " |")
     print("|" + "---|" * len(head))
     order = {"active": 0, "paused": 1, "todo": 2, "done": 3, "dropped": 4}

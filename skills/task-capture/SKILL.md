@@ -7,7 +7,7 @@ description: 작업 중 발견한 다른 일을 지금 고칠지 inbox에 미룰
 
 > `<method-root>`: 방법론 repo 루트 = 이 SKILL.md의 실제 경로(`realpath`, 링크를 따라간 경로)에서 두 단계 위 폴더.
 
-값: 회사 프로필의 `inbox`, `tracker`, `tracker-mode`, `tracker-access`. 양식: `<method-root>/templates/inbox.md`.
+값: 회사 프로필의 `inbox`, `task-root`, `task-list`, `tracker`, `tracker-mode`, `tracker-access`. 양식: `<method-root>/templates/inbox.md`.
 
 ## A. 기록 (작업 중)
 1. **판단**: 지금 작업 SPEC의 수용 기준을 맞추는 데 필요한가?

@@ -21,7 +21,7 @@
 - skill은 회사 값을 `profile.md`에서 읽는다. 프로필 위치를 회사 규칙(`rules.md`)에 적어 둔다.
 
 ## 3. 원본 clone 보호 (권장)
-두 겹으로 막는다. 예시: [settings.example.json](settings.example.json) — 기존 `~/.claude/settings.json`에 **합친다**(덮어쓰지 않는다. 먼저 백업).
+두 겹으로 막는다. 예시: [settings.example.json](settings.example.json) — 기존 `~/.claude/settings.json`에 **합친다**(덮어쓰지 않는다. 먼저 백업). 예시의 `USER`, `$HOME/work`(원본 루트), `_method`(이 repo 위치), `~/worktrees`(worktree 위치)는 내 경로로 바꾼다. 예시에는 SessionStart hook(아래 "세션 시작 때")도 들어 있다.
 1. `permissions.deny`의 `Edit(//<루트>/[a-zA-Z0-9]*/[a-zA-Z0-9]*/**)`: 파일 수정 도구를 막는다. `_`·`.`로 시작하는 폴더(개인 문서)는 열어 둔다.
 2. PreToolUse(Bash) hook [hooks/guard-readonly-clones.py](hooks/guard-readonly-clones.py): Bash로 하는 git 쓰기, 파일 쓰기, 패키지 설치를 막는다. `WS_ROOT`(원본 루트), `WS_WORKTREE_HINT`(안내 문구)로 설정한다.
 - 테스트: `hooks/test-guard.sh` (임시 폴더에서 판정만 한다). hook을 고치면 다시 돌린다.

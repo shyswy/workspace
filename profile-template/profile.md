@@ -13,8 +13,10 @@
 | task-id-format | `YYYY-MM-<짧은-이름>` (영문 소문자, 숫자, `-`) | 작업의 이름. task 폴더 이름이 된다 |
 | branch-format | `<type>/<트래커 키 또는 작업 ID>-<짧은-이름>` (type: feature, bugfix, hotfix) | 팀 규칙이 있으면 팀 규칙 |
 | workspace-root | `~/work` | 원본 clone을 `<workspace-root>/<그룹>/<repo>`에 둔다 |
-| task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/`. 그룹이 없는 일은 `<환경 폴더>/task/<작업 ID>/` | 작업 문서 (git 밖). 집 = 주 repo의 그룹 (decisions/0010) |
-| task-list | `python3 -I <방법론 repo>/scripts/tasks.py <workspace-root>/*/_local/task <환경 폴더>/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
+| env-root | `<workspace-root>/_env` | 이 프로필과 회사 규칙·금지어 목록을 두는 폴더(private) |
+| method-root | `<workspace-root>/_method` | 이 방법론 repo를 clone한 위치 |
+| task-root | `<workspace-root>/<그룹>/_local/task/<작업 ID>/`. 그룹이 없는 일은 `<env-root>/task/<작업 ID>/` | 작업 문서 (git 밖). 집 = 주 repo의 그룹 (decisions/0010) |
+| task-list | `python3 -I <method-root>/scripts/tasks.py <workspace-root>/*/_local/task <env-root>/task` | 진행 중 작업 목록 (SPEC 머리말에서 생성) |
 | inbox | `<workspace-root>/<그룹>/_local/inbox.md` | 그룹마다 하나 |
 | adr | 팀 결정: repo manifest의 "결정 기록 위치" 표(없으면 커밋 본문 + MR, ADR 폴더는 MR로 제안) / 개인 결정·초안: `<workspace-root>/<그룹>/_local/decisions/` | `decision-record`가 읽고, 새로 정한 위치를 표에 적는다 |
 | repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
@@ -27,10 +29,10 @@
 | report | `<task-root>/<작업 ID>/REPORT.md` | 작업 보고 (사람이 보는 요약, MR 설명의 원본) |
 | knowledge | `<workspace-root>/<그룹>/_local/knowledge/` (지식 노트, 양식 templates/NOTE.md). 색인·낡음: `python3 -I <method-root>/scripts/kb.py [--stale] <workspace-root>/*/_local` | `task-start` Explore가 먼저 읽고, `task-close`가 남을 사실을 쓴다 |
 | push | 사람만 / 에이전트 가능 (회사 정책으로 에이전트 push가 막혔으면 "사람만". 막힌 명령을 다른 형태로 우회하지 않는다) | `task-sync`·`tasks.py --sync`의 push 줄이 붙여넣을 명령을 준다 |
-| protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다 |
+| protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다(Claude Code hook은 환경변수 `WS_ROOT=<workspace-root>`로 설정) |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
 | integrate | (예) 팀이 허용하는 통합 방법: 내 브랜치 rebase 허용, 강제 push(`--force-with-lease`) 허용 여부, MR 머지 방식(merge commit / squash / fast-forward). 없으면 비움 | `task-sync`가 rebase·merge·cherry-pick을 고를 때 먼저 본다. 비면 skill 기본값 |
 | review-session | (예) 새 터미널에서 새 에이전트 세션, 또는 리뷰 전용 도구 | 작성 세션과 다른 세션 |
 | team-rules | (예) repo 안 `AGENTS.md`, 팀 AI 개발 절차 폴더 | 개인 방법론보다 우선 |
-| retro-log | (예) `<환경 문서 폴더>/context/YYYY-MM-retro.md` | 월 1회 retro 결과 |
-| public-denylist | (예) `<환경 문서 폴더>/public-denylist.txt` | 공개 repo push 전 검사할 금지어 (회사 이름, 내부 주소 등) |
+| retro-log | (예) `<env-root>/context/YYYY-MM-retro.md` | 월 1회 retro 결과 |
+| public-denylist | (예) `<env-root>/public-denylist.txt` | 공개 repo push 전 검사할 금지어 (회사 이름, 내부 주소 등) |

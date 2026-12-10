@@ -7,7 +7,7 @@ description: 개발 작업(task 폴더·브랜치)을 끝낼 때 완료 기준(D
 
 > `<method-root>`: 방법론 repo 루트 = 이 SKILL.md의 실제 경로(`realpath`, 링크를 따라간 경로)에서 두 단계 위 폴더.
 
-값: 회사 프로필의 `tracker`, `tracker-mode`(SPEC `tracker-mode:`가 있으면 그것), `tracker-access`, `worklog`, `task-root`, `inbox`, `adr`, `worktree`. 방법론: `<method-root>/METHOD.md` 3장 ⑨.
+값: 회사 프로필의 `tracker`, `tracker-mode`(SPEC `tracker-mode:`가 있으면 그것), `tracker-access`, `worklog`, `task-root`, `task-list`, `inbox`, `adr`, `knowledge`, `status-board`, `worktree`. 방법론: `<method-root>/METHOD.md` 3장 ⑨.
 
 ## 1. 확인 (읽기만, 항목마다 근거를 붙인다)
 | # | 기준 | 확인 방법 |
@@ -16,7 +16,7 @@ description: 개발 작업(task 폴더·브랜치)을 끝낼 때 완료 기준(D
 | 2 | 테스트·자동 검사 통과 | 마지막 검증 결과. 오래됐으면 repo manifest의 검증 명령을 다시 돌린다 |
 | 3 | 남은 일 분리 | SPEC·handoff의 미체크 항목, "나중", TODO 주석을 찾는다. 각각 inbox, 새 작업, 트래커 중 한 곳으로 |
 | 4 | 결정 기록 | SPEC "결정" 표의 줄마다 git 안 기록(커밋 본문, MR 결정 절, ADR)이 있는가. 없으면 `decision-record`로 층을 골라 남긴다(ADR은 Proposed) |
-| 5 | task 폴더 정리, 남길 지식 | `task-report`로 REPORT.md 최종본(작업의 결과 요약으로 남는다). handoff 삭제. SPEC "결과"에 한 줄(머지 커밋, MR 링크, 남은 일을 보낸 곳). **작업이 끝나도 남는 사실**(시스템이 어떻게 도나, 제약과 그 이유, 측정값)이 있으면 프로필 `knowledge` 폴더에 지식 노트로(같은 주제 노트가 있으면 고친다, 양식 `templates/NOTE.md`, `from-task`·`sources`·`verified-at` 채움). 팀도 알아야 하면 repo 문서·ADR·공유 페이지를 제안하고 노트에는 링크만 |
+| 5 | task 폴더 정리, 남길 지식 | `task-report`로 REPORT.md 최종본(작업의 결과 요약으로 남는다). handoff 삭제. SPEC "결과"에 한 줄(머지 커밋, MR 링크, 남은 일을 보낸 곳). **작업이 끝나도 남는 사실**(시스템이 어떻게 도나, 제약과 그 이유, 측정값)이 있으면 프로필 `knowledge` 폴더에 지식 노트로(같은 주제 노트가 있으면 고친다, 양식 `<method-root>/templates/NOTE.md`, `from-task`·`sources`·`verified-at` 채움). 팀도 알아야 하면 repo 문서·ADR·공유 페이지를 제안하고 노트에는 링크만 |
 | 6 | 상태 기록 | SPEC `status: done`(또는 `dropped`). `umbrella`: 상위 티켓에 결과 댓글 또는 worklog. `per-task`: 티켓 상태 전환과 MR 링크. `off`: SPEC만 |
 
 ## 2. 보고

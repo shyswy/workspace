@@ -1,6 +1,13 @@
 # CHANGELOG
 
-형식: 날짜 — 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다.
+형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
+
+## 2026-12-10 — 0.8.0 처음 보는 사람이 쓸 수 있게, 전수 점검 반영
+- README 다시 씀(영어 요약, 무엇이 좋아지나, 준비물, 필수·선택, 폴더 그림, 용어, 규칙 흐름, FAQ), `GETTING-STARTED.md`(최소 프로필부터 첫 작업까지), `scripts/demo.sh`(설치 없이 임시 폴더에서 조율 표·지식 노트 검사 체험).
+- 일관성: push는 프로필 `push`를 따름(AGENTS·METHOD·task-sync 한 뜻으로), ADR 기준은 METHOD 5장 한 곳, 팀이 다시 쓸 지식은 둘 자리 제안(위키·repo 문서·페이지), repo 찾는 순서(말 → manifest → 코드 → SPEC·ADR → 트래커), DoD 4번은 git 안 결정 기록.
+- 양식: SPEC "테스트 목록", REPOS "결정 기록 위치" 표, 프로필 `env-root`·`method-root`, skill마다 읽는 프로필 값 목록 보강(task-review 포함).
+- METHOD: 조율·페이지 정리의 절차 세부를 skill로 넘기고 원칙만, 표기에 [추정], ADR `Rejected`, decisions 링크.
+- 스크립트: tasks.py(`--group`·`--tracker`로 걸러도 선행 작업을 전체에서 찾음, fetch 여부 문구, 홈 밖 경로 표시, 문구), change-map(이름 바뀐 파일), check.sh(빈 금지어 파일, noreply 검사는 `WS_REQUIRE_NOREPLY=1`일 때만), 원본 보호 hook 기본 `WS_ROOT=~/work`, settings 예시에 SessionStart.
 
 ## 2026-12-10 — 0.7.1 저장 위치 판단을 질문 순서로, 방법론 관리 표, 페이지 정리
 - METHOD 5장 "어디에 둘까": 처음 맞는 줄 표 → 네 질문(비밀? 팀이 읽나? 코드와 같이 바뀌나? 다시 찾나 / 이번 작업만인가?)이 자리 ①~⑪ 하나로 이어지게. repo 문서·위키 안은 how-to / reference / explanation을 섞지 않는다(Diátaxis). ADR 기준을 한 곳으로 모으고 선례·팀 기준 예외·같은 논쟁 반복을 더함(Nygard, Bitwarden 기준). 나에 대한 선호는 도구의 자동 메모리.

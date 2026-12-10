@@ -5,6 +5,8 @@ description: 작성 세션과 분리된 독립 리뷰를 한다. SPEC의 수용 
 
 # task-review: 독립 리뷰
 
+값: 회사 프로필의 `review-session`(리뷰 세션을 띄우는 법), `task-root`, `task-list`.
+
 원칙: 작성한 세션은 자기 가정을 다시 확인하지 못한다. 리뷰어는 **SPEC과 diff만** 보고, **지적만** 한다.
 
 ## 0. 리뷰어 정하기

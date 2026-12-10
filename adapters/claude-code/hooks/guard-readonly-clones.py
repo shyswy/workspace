@@ -2,7 +2,7 @@
 """Claude Code PreToolUse(Bash) hook: 원본 clone(<WS_ROOT>/<그룹>/<repo>)을 Bash로 바꾸는 명령을 막는다.
 
 설정 (환경변수, hook 명령 앞에 붙인다):
-- WS_ROOT: 원본 clone을 두는 루트. 기본 ~/src. 구조는 <WS_ROOT>/<그룹>/<repo>.
+- WS_ROOT: 원본 clone을 두는 루트. 기본 ~/work (README·프로필 예시와 같다). 구조는 <WS_ROOT>/<그룹>/<repo>.
 - WS_WORKTREE_HINT: 막을 때 안내할 작업 폴더 위치 (예: "~/worktrees/<repo>/<작업>"). 없으면 "worktree".
 
 - 원본 clone = <WS_ROOT>/<그룹>/<repo> 와 그 하위. 그룹이나 repo 이름이 `_` 또는 `.`로 시작하면 제외 (_env, _local 등 개인 문서 폴더).
@@ -19,7 +19,7 @@
 """
 import json, os, re, shlex, sys
 
-ROOT = os.path.realpath(os.path.expanduser(os.environ.get("WS_ROOT", "~/src"))).rstrip("/")
+ROOT = os.path.realpath(os.path.expanduser(os.environ.get("WS_ROOT", "~/work"))).rstrip("/")
 ORIGINAL_RE = re.compile(r"^" + re.escape(ROOT) + r"/([^/_.][^/]*)/([^/_.][^/]*)(/|$)")
 HINT = os.environ.get("WS_WORKTREE_HINT", "worktree")
 BLOCK = {

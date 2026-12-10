@@ -8,12 +8,12 @@
   python3 -I kb.py --days 120 ...                 # 이 날수보다 오래 안 고친 노트를 "오래됨"으로 (기본 180)
   python3 -I kb.py --fetch ...                    # 검사 전에 repo마다 git fetch
   python3 -I kb.py --self-test
-<root>는 노트가 들어 있는 폴더다(하위 폴더까지 본다, 셸 glob 가능: ~/work/*/_reference).
+<root>는 노트가 들어 있는 폴더다(하위 폴더까지 본다, 셸 glob 가능: ~/work/*/_local).
 낡음:
   코드  repo·verified-at·sources(repo 안 경로)가 있고, verified-at 뒤 origin/<base>에서 그 경로를 바꾼 커밋이 있다
   오래됨 updated가 --days보다 오래됐다
   확인  confidence가 "확인 필요"
-repo는 <root>가 `<그룹>/_reference/...`면 `<그룹>/<repo>` 원본 clone에서 찾는다.
+repo는 노트가 `<그룹>/_local/...`(또는 `_reference/...`) 아래면 `<그룹>/<repo>` 원본 clone에서 찾는다.
 머리말이 없는 .md는 세기만 한다(지식 노트로 만들 후보).
 """
 import datetime
@@ -130,12 +130,12 @@ def self_test():
         first = git(repo, "rev-parse", "--short", "HEAD")[1]
         open(os.path.join(repo, "a.txt"), "w").write("2\n")
         g("commit", "-qam", "two")
-        kd = os.path.join(d, "grp", "_reference", "knowledge")
+        kd = os.path.join(d, "grp", "_local", "knowledge")
         os.makedirs(kd)
         today = datetime.date.today().isoformat()
         open(os.path.join(kd, "n.md"), "w").write(
             f"---\nkind: note\ntopic: t\nupdated: {today}\nconfidence: 확인\nrepo: r\nbase: main\nverified-at: {first}\nsources: a.txt\n---\n")
-        notes, _ = walk([os.path.join(d, "grp", "_reference")])
+        notes, _ = walk([os.path.join(d, "grp", "_local")])
         why = stale(notes[0], 180, datetime.date.today()) if notes else []
         if not any(w.startswith("코드 1커밋") for w in why):
             print(f"kb.py 낡음 검사 실패: {why}")

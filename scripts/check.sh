@@ -6,7 +6,8 @@
 #  4. 금지어 검사: WS_DENYLIST(한 줄에 정규식 하나, 이 repo 밖의 private 파일)의 패턴이 tracked 파일과 커밋 작성자에 없다
 #  5. 원본 보호 hook 테스트
 #  6. tasks.py·kb.py 자기 검사, skill 트리거 겹침, 추적 중인 바이트코드
-# 사용: WS_DENYLIST=~/path/public-denylist.txt scripts/check.sh
+# 사용: WS_DENYLIST=~/path/public-denylist.txt [WS_REQUIRE_NOREPLY=1] scripts/check.sh
+#   WS_REQUIRE_NOREPLY=1: 커밋 이메일이 전부 GitHub noreply인지도 본다(공개 repo에 회사 이메일이 남지 않게)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0; say(){ echo "$1"; }; bad(){ echo "FAIL $1"; fail=1; }
@@ -56,11 +57,14 @@ ov=$(python3 -I scripts/skill-overlap.py skills)
 if [ -n "${WS_DENYLIST:-}" ]; then
   if [ -r "$WS_DENYLIST" ]; then
     pat=$(grep -v '^\s*#' "$WS_DENYLIST" | grep -v '^\s*$' | paste -sd'|')
+    [ -n "$pat" ] || { bad "금지어 패턴 0개: $WS_DENYLIST"; pat='$^'; }
     hits=$(git ls-files -co --exclude-standard -z | xargs -0 grep -niIE "$pat" -- 2>/dev/null | head -20)
     authors=$(git log --format='%an <%ae>%n%cn <%ce>' 2>/dev/null | sort -u | grep -iE "$pat")
     [ -z "$hits$authors" ] && say "ok   금지어 0건 (패턴 $(echo "$pat" | tr '|' '\n' | wc -l)개)" || { bad "금지어:"; echo "$hits"; echo "$authors"; }
-    other=$(git log --format='%ae%n%ce' 2>/dev/null | sort -u | grep -v 'users.noreply.github.com$')
-    [ -z "$other" ] && say "ok   커밋 이메일 noreply" || bad "noreply가 아닌 커밋 이메일: $other"
+    if [ "${WS_REQUIRE_NOREPLY:-0}" = 1 ]; then
+      other=$(git log --format='%ae%n%ce' 2>/dev/null | sort -u | grep -v 'users.noreply.github.com$')
+      [ -z "$other" ] && say "ok   커밋 이메일 noreply" || bad "noreply가 아닌 커밋 이메일: $other"
+    fi
   else
     bad "WS_DENYLIST 파일을 읽을 수 없음: $WS_DENYLIST"
   fi

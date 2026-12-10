@@ -2,10 +2,10 @@
 
 > 모든 세션이 항상 읽는 회사 규칙이다. 방법론 core는 아래 import로 받고, 여기에는 이 회사에만 해당하는 것만 쓴다. 짧게 유지한다.
 
-@~/<방법론 repo 위치>/AGENTS.md
+@<method-root>/AGENTS.md
 
 ## 회사 값
-- 프로필(트래커, task 폴더, inbox, ADR 위치): `<프로필 경로>/profile.md`. skill이 필요할 때 읽는다.
+- 프로필(트래커, task 폴더, inbox, ADR 위치): `<env-root>/profile.md`. skill이 필요할 때 읽는다.
 - repo 목록·관계·설치·검증 명령: `<workspace-root>/REPOS.md`. 여러 repo를 바꾸거나 영향 범위를 볼 때 읽는다.
 
 ## 폴더

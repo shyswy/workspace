@@ -18,6 +18,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "python3 -I $HOME/work/_method/adapters/claude-code/hooks/session-task-status.py $HOME/work/*/_local/task $HOME/work/_env/task"
+          }
+        ]
+      }
     ]
   }
 }

@@ -11,7 +11,7 @@ description: 개발 작업을 시작하거나 이어간다. 사용자가 할 일
 사람 확인은 두 번이다: **구조 제안**(3.2)과 **계획 승인**(3.6). 그 사이는 묻지 않고 진행한다. push·merge·삭제·트래커에 새 티켓 만들기는 지금처럼 따로 확인받는다.
 
 ## 0. 값 읽기
-회사 프로필(`profile.md`, 위치는 항상 로드되는 회사 규칙에 있다)에서 `tracker`, `tracker-mode`, `tracker-access`, `task-id-format`, `branch-format`, `task-root`, `task-list`, `worktree`, `session-launch`, `repos-manifest`, `team-rules`를 읽는다. repo manifest의 그룹 표(어떤 그룹이 무엇을 담나)와 repo 목록(역할, 관계)을 읽는다. 프로필이 없으면 사용자에게 값을 묻고, 묻는 동안 아무것도 만들지 않는다. `tracker-mode`가 없으면 `off`로 본다.
+회사 프로필(`profile.md`, 위치는 항상 로드되는 회사 규칙에 있다)에서 `tracker`, `tracker-mode`, `tracker-access`, `task-id-format`, `branch-format`, `task-root`, `task-list`, `worktree`, `session-launch`, `repos-manifest`, `team-rules`, `knowledge`, `status-board`를 읽는다. repo manifest의 그룹 표(어떤 그룹이 무엇을 담나)와 repo 목록(역할, 관계)을 읽는다. 프로필이 없으면 사용자에게 값을 묻고, 묻는 동안 아무것도 만들지 않는다. `tracker-mode`가 없으면 `off`로 본다.
 
 ## 1. 지금 위치와 작업 찾기
 - 지금 세션이 어디인지 본다: worktree 안(작업 세션), 그룹 폴더(상위 세션), 그 밖(환경 관리 세션, 편집기의 다른 폴더 등). **어디서 불렸든 같은 절차로 진행한다.** 위치가 맞지 않으면 3.5에서 맞는 세션으로 넘긴다.
