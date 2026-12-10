@@ -1,0 +1,31 @@
+---
+name: task-close
+description: 작업을 끝낼 때 완료 기준(DoD) 6가지를 하나씩 확인하고 남은 일 분리, ADR 추출, task 폴더 정리, 트래커 상태 갱신까지 마무리한다. "작업 끝", "완료 처리", "마무리하자", "close", "done", "MR 머지됐어", "이 작업 정리해줘" 등에 사용한다.
+---
+
+# task-close: 완료 기준 확인과 마무리
+
+> `<method-root>`: 방법론 repo 루트 = 이 SKILL.md의 실제 경로(`realpath`, 링크를 따라간 경로)에서 두 단계 위 폴더.
+
+값: 회사 프로필의 `tracker`, `tracker-access`, `task-root`, `inbox`, `adr`, `worktree`. 방법론: `<method-root>/METHOD.md` 3장 ⑨.
+
+## 1. 확인 (읽기만, 항목마다 근거를 붙인다)
+| # | 기준 | 확인 방법 |
+|---|---|---|
+| 1 | MR 머지됨 (또는 의도적 보류와 이유 기록) | 원격 base에 커밋이 들어갔는지 `git branch -r --contains` / `git log origin/<base>`, 또는 MR 상태. 보류면 이유가 트래커에 있는가 |
+| 2 | 테스트·자동 검사 통과 | 마지막 검증 결과. 오래됐으면 repo manifest의 검증 명령을 다시 돌린다 |
+| 3 | 남은 일 분리 | SPEC·handoff의 미체크 항목, "나중", TODO 주석을 찾는다. 각각 inbox 또는 트래커로 |
+| 4 | 결정 추출 | SPEC "결정" 표와 handoff "왜" 중 오래 남을 것 → ADR 초안(Proposed) |
+| 5 | task 폴더 정리 | handoff 삭제 또는 결과 요약 3~5줄로 교체. SPEC에 결과 한 줄(머지 커밋, MR 링크) |
+| 6 | 트래커 상태 | 상태, MR 링크, 남은 일 키 |
+
+## 2. 보고
+위 표에 ✓ / ✗ / 해당 없음과 근거를 채워 보여주고, ✗ 항목마다 할 일을 제안한다.
+
+## 3. 처리 (사용자 확인 후)
+- 3번: `task-capture` 형식으로 inbox에 옮기거나 트래커에 등록.
+- 4번: ADR 파일을 `<method-root>/templates/ADR.md`로 만든다. 팀 결정이면 repo 안 위치에 넣을지(별도 커밋·MR) 묻는다.
+- 5번: handoff를 지우거나 요약으로 바꾼다. SPEC은 남긴다.
+- 6번: `tracker-access`로 상태 전환과 댓글(MR 링크, 검증 결과 한 줄). 트래커를 못 쓰면 붙여넣을 문장을 준다.
+- worktree 정리는 브랜치가 머지됐고 미커밋 변경이 없을 때만 제안한다. 삭제는 대상을 보여주고 확인받는다.
+- 하나라도 ✗로 남기면 그 이유를 트래커 댓글에 남긴다. "다 끝났다"고 보고하지 않는다.
