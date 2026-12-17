@@ -7,7 +7,7 @@ description: 세션을 끝내거나 다른 세션·에이전트에 넘길 때 �
 
 > `<method-root>`: 방법론 repo 루트 = 이 SKILL.md의 실제 경로(`realpath`, 링크를 따라간 경로)에서 두 단계 위 폴더.
 
-값: 회사 프로필의 `task-root`, `tracker-mode`, `worklog`, `status-board`. 양식: `<method-root>/templates/handoff.md`.
+값: 회사 프로필의 `task-root`, `tracker-mode`, `worklog`, `status-board`, `session-launch`, `relay`. 양식: `<method-root>/templates/handoff.md`.
 
 1. **사실 모으기** (읽기만): 작업 폴더에서 `git status -sb`, `git log --oneline` (base 이후), `git rev-list --count HEAD..origin/<base>`(base가 얼마나 앞섰나, fetch 뒤), 마지막으로 돌린 검증 명령과 결과(이 세션 기록에서), SPEC의 수용 기준 중 끝난 것.
 2. **미커밋 변경 처리 제안**: 있으면 `wip:` 커밋을 제안한다(push는 하지 않는다). 사용자가 거절하면 handoff에 무엇이 미커밋인지 쓴다.

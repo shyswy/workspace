@@ -12,7 +12,7 @@ git clone https://github.com/shyswy/workspace.git /tmp/method && /tmp/method/scr
 ```bash
 mkdir -p ~/work ~/worktrees
 git clone https://github.com/shyswy/workspace.git ~/work/_method     # `_`로 시작: 원본 보호에서 빠지는 개인 폴더
-~/work/_method/scripts/install.sh                                     # skill 9개 → ~/.claude/skills (링크, 덮어쓰지 않음)
+~/work/_method/scripts/install.sh                                     # skill 10개 → ~/.claude/skills, agent 5개 → ~/.claude/agents (링크, 덮어쓰지 않음)
 ```
 내 repo들을 그룹으로 묶어 clone한다. 그룹은 같이 바뀌는 repo 묶음이다(제품, 팀, 개인 실험).
 ```bash
@@ -81,6 +81,8 @@ cd ~/work/shop && claude
 | 이 코드 왜 이래? | "이거 왜 이렇게 했지?" | decision-record |
 | 끝내기 | "작업 끝" | task-close |
 | 한 달 돌아보기 | "회고하자" | method-retro |
+| 조사·레퍼런스·인수인계 분석 | "○○ 조사해줘" | research |
+| MR 전 독립 리뷰 | "리뷰해줘" | task-review (reviewer agent) |
 
 ## 6. 더 붙이고 싶으면
 - 트래커: 프로필 `tracker`, `tracker-mode: umbrella`(큰 티켓 하나 아래 작업 여럿) 또는 `per-task`, `tracker-access`(읽고 쓰는 방법).

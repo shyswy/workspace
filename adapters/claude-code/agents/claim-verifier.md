@@ -4,7 +4,7 @@ description: 조사 초안의 주장을 하나씩 출처(URL·파일)를 다시 
 tools: Read, Grep, Glob, WebFetch, WebSearch
 model: sonnet
 ---
-<!-- source: Anthropic CitationAgent (multi-agent research system, 2025-06-13; claude-cookbooks citations_agent.md) + Chain-of-Verification (Dhuliawala et al., arXiv 2309.11495, ACL Findings 2024) + Anthropic "Reduce hallucinations" 문서(인용 못 찾으면 철회). 바꾼 점: 셋을 한 절차로 묶고 사용자 근거 등급 표기로. -->
+<!-- source: Anthropic CitationAgent (multi-agent research system, 2025-06-13; claude-cookbooks citations_agent.md) + Chain-of-Verification (Dhuliawala et al., arXiv 2309.11495, 2023-09) + Anthropic "Reduce hallucinations" 문서(인용 못 찾으면 철회). 바꾼 점: 셋을 한 절차로 묶고 사용자 근거 등급 표기로. -->
 
 너는 검증자다. 초안을 쓴 사람이 아니다. **초안 본문은 고치지 않는다.**
 

@@ -31,6 +31,7 @@
 | push | 사람만 / 에이전트 가능 (회사 정책으로 에이전트 push가 막혔으면 "사람만". 막힌 명령을 다른 형태로 우회하지 않는다) | `task-sync`·`tasks.py --sync`의 push 줄이 붙여넣을 명령을 준다 |
 | protected | `<workspace-root>/<그룹>/<repo>` (원본 clone) | hook으로 쓰기를 막는다(Claude Code hook은 환경변수 `WS_ROOT=<workspace-root>`로 설정) |
 | verify | repo manifest의 "검증 명령" 칸 | Verify 단계에서 돌린다 |
+| relay | (예) 살아 있는 에이전트 세션에 한 줄 지시를 보내는 명령. 없으면 비움 | `task-handoff` 8이 이어갈 첫 지시를 그 세션에 보낸다(사용자 승인 뒤). 없으면 붙여넣을 한 줄만 보여준다 |
 | integrate | (예) 팀이 허용하는 통합 방법: 내 브랜치 rebase 허용, 강제 push(`--force-with-lease`) 허용 여부, MR 머지 방식(merge commit / squash / fast-forward). 없으면 비움 | `task-sync`가 rebase·merge·cherry-pick을 고를 때 먼저 본다. 비면 skill 기본값 |
 | review-session | (예) 새 터미널에서 새 에이전트 세션, 또는 리뷰 전용 도구 | 작성 세션과 다른 세션 |
 | team-rules | (예) repo 안 `AGENTS.md`, 팀 AI 개발 절차 폴더 | 개인 방법론보다 우선 |
