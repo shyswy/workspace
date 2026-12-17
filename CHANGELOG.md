@@ -2,6 +2,13 @@
 
 형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
 
+## 2026-12-17 — 0.9.0 조사·검증·리뷰 agent 5개, research skill, 협업 레시피
+- `adapters/claude-code/agents/`: web-researcher, codebase-locator, codebase-analyzer, claim-verifier, reviewer. 널리 알려진 원형(Anthropic multi-agent research system·CitationAgent, HumanLayer codebase agents, Chain-of-Verification, Claude Code code-reviewer 예시)을 그대로 또는 최소 수정. 파일마다 출처 주석, README에 출처·레시피 R1~R4·버린 것.
+- `skills/research`: lead 역할. 분류(웹 / repo 하나 / 여러 repo / 인수인계) → 규모 → 7요소 위임 병렬 → claim-verifier → 문서. Anthropic routing 패턴.
+- 부르는 법: description 자동 위임을 믿지 않는다(위임 억제 재현 보고 anthropics/claude-code#82456). AGENTS.md에 "이름을 안 말했으면 한 줄 제안, 승인 뒤 이름으로" 한 줄.
+- `task-review`: reviewer agent 지목, R1 반영 루프 최대 2회, 큰 diff면 `/code-review high` 제안. `task-handoff`: 8번 넘기기(이어갈 첫 지시 한 줄 생성, 프로필 `session-launch`·`relay`로 보내기). 실사용에서 인계 프롬프트를 손으로 요청하는 일이 가장 많았다.
+- `install.sh`가 agents도 `~/.claude/agents/`에 링크. FEATURES 표에 `/research`, R3.
+
 ## 2026-12-10 — 0.8.2 타인 충돌 오탐 고침
 - `tasks.py --sync` `타인` 줄: 남의 브랜치가 이미 기준과 충돌하는 파일을 내 작업과의 충돌로 세던 것을 고침. 그런 파일은 "그 브랜치는 기준과 이미 충돌, 내 작업과 무관"으로 따로 적는다. 자기 검사에 그 경우를 넣음. 실사용에서 내가 안 고친 파일이 충돌로 나와 발견.
 

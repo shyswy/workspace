@@ -12,8 +12,9 @@ description: 작성 세션과 분리된 독립 리뷰를 한다. SPEC의 수용 
 ## 0. 리뷰어 정하기
 - 지금 세션이 이 변경을 작성했다면 직접 리뷰하지 않는다. 둘 중 하나로 한다.
   1. 새 세션(새 터미널, 같은 작업 폴더)에서 이 skill을 다시 부르라고 안내한다. 넘길 것: 작업 ID, SPEC 경로, base 브랜치.
-  2. 도구가 깨끗한 컨텍스트의 서브에이전트를 지원하면, 아래 입력만 넘겨서 맡긴다. 작성 과정의 대화나 설명은 넘기지 않는다.
+  2. 도구가 깨끗한 컨텍스트의 서브에이전트를 지원하면, 아래 입력만 넘겨서 맡긴다. 작성 과정의 대화나 설명은 넘기지 않는다. Claude Code면 `reviewer` agent를 이름으로 지목한다(`adapters/claude-code/agents/reviewer.md`).
 - 작성 세션이 아니면 바로 1로.
+- 큰 diff(파일 많음)나 인증·외부 입력 변경이면 이 리뷰와 함께 도구의 병렬 리뷰(Claude Code `/code-review high`, `/security-review`)를 한 줄로 제안한다(R2).
 
 ## 1. 입력
 - SPEC: 수용 기준, 범위 밖, 결정 표.
@@ -37,3 +38,7 @@ description: 작성 세션과 분리된 독립 리뷰를 한다. SPEC의 수용 
 
 - 마지막 줄: 수용 기준 충족 여부(기준별 ✓/✗), 돌린 명령과 결과, 리뷰하지 못한 부분.
 - 코드를 고치지 않는다. "나중"은 `task-capture`로 inbox에 넘길지 묻는다.
+
+## 4. 반영 루프 (R1 작성자–검증자, 서브에이전트로 리뷰했을 때)
+- 작성 세션이 "고칠 것"을 반영하고 커밋한 뒤, 바뀐 diff로 같은 방식의 리뷰를 한 번 더 한다. **최대 2회.** 그래도 남은 지적은 사람이 정한다(종료 조건 없이 돌리지 않는다).
+- 원형: Anthropic "Building effective agents" evaluator-optimizer(2024-12-19), Claude Code best practices의 writer/reviewer 분리. 출처 표: `adapters/claude-code/agents/README.md`.

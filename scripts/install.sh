@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# skills/* 를 에이전트의 skill 폴더에 링크한다. 같은 이름이 이미 있으면 건너뛴다(덮어쓰지 않는다).
+# skills/* 를 에이전트의 skill 폴더에, adapters/claude-code/agents/*.md 를 그 옆 agents/ 에 링크한다. 같은 이름이 이미 있으면 건너뛴다(덮어쓰지 않는다).
 # 사용: scripts/install.sh [--dry-run] [대상 폴더 ...]   (기본 대상: ~/.claude/skills)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -22,6 +22,22 @@ for target in "${TARGETS[@]}"; do
       same=$((same+1)); echo "same   $dest"
     elif [ -e "$dest" ] || [ -L "$dest" ]; then
       skipped=$((skipped+1)); echo "SKIP   $dest (이미 있음: $(readlink -f "$dest" 2>/dev/null || echo '?'))"
+    else
+      [ $DRY -eq 1 ] || ln -s "$src" "$dest"
+      linked=$((linked+1)); echo "link   $dest -> $src"
+    fi
+  done
+done
+# agents: adapters/claude-code/agents/*.md (README 제외) -> ~/.claude/agents/ (대상 폴더를 줬으면 그 옆 agents/)
+for target in "${TARGETS[@]}"; do
+  adest=$(dirname "$target")/agents
+  [ $DRY -eq 1 ] || mkdir -p "$adest"
+  for src in "$ROOT"/adapters/claude-code/agents/*.md; do
+    name=$(basename "$src"); [ "$name" = README.md ] && continue; dest=$adest/$name
+    if [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$(readlink -f "$src")" ]; then
+      same=$((same+1)); echo "same   $dest"
+    elif [ -e "$dest" ] || [ -L "$dest" ]; then
+      skipped=$((skipped+1)); echo "SKIP   $dest (이미 있음)"
     else
       [ $DRY -eq 1 ] || ln -s "$src" "$dest"
       linked=$((linked+1)); echo "link   $dest -> $src"

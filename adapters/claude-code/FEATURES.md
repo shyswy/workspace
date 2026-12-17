@@ -8,6 +8,8 @@
 |---|---|---|---|
 | 큰 변경 전, SPEC 쓰기 전 조사 | plan mode (`--permission-mode plan`, 대화 중 전환) | 읽기만 하다가 승인 뒤 실행. 방법론의 "조사 → 승인"과 같다 | 단축키는 버전마다 확인 필요 |
 | 넓은 탐색으로 대화가 무거워짐 | 서브에이전트 (Explore, general-purpose, 직접 정의 `.claude/agents/*.md`) | 결과 요약만 받아 컨텍스트를 아낀다 | 쓰기를 나눠 맡기면 충돌. 조사·리뷰만 |
+| 조사·비교·영향 범위·인수인계 분석 | `/research` skill (web-researcher, codebase-locator/analyzer, claim-verifier) | 분류 → 병렬 조사 → 출처 검증까지 한 번에 | 이름을 안 말했으면 한 줄로 제안하고 승인 뒤 실행. [agents/README.md](agents/README.md) |
+| 원인 모를 버그, 가설이 여럿 | R3 경쟁 가설 (Workflow 또는 agent teams) | 서로 반증해서 anchoring을 막는다 | 토큰이 크다. 사용자가 "워크플로로 해"라고 할 때만 |
 | 서로 독립인 조사가 여러 개 | 서브에이전트 병렬, 백그라운드 실행 | 기다리는 시간이 겹친다 | 토큰이 한꺼번에 든다 |
 | CI·긴 테스트·배포를 기다림 | 백그라운드 bash + Monitor, `/loop`(스스로 간격 조절) | 끝나면 알림, 계속 묻지 않는다 | 세션이 살아 있어야 한다 |
 | 매일·매주 같은 일 | 예약: 도구 쪽 예약(Orca automations) 또는 `/schedule`(클라우드) | 사람이 안 볼 때 미리 해 둔다 | 클라우드 예약은 로컬 파일·사내망에 못 닿는다. 로컬 일은 로컬 예약으로 |

@@ -20,6 +20,10 @@
 - 링크라서 repo를 `git pull`하면 skill도 바로 바뀐다.
 - skill은 회사 값을 `profile.md`에서 읽는다. 프로필 위치를 회사 규칙(`rules.md`)에 적어 둔다.
 
+## 2-1. agents (조사·검증·리뷰 subagent 5개)
+- [agents/](agents/): web-researcher, codebase-locator, codebase-analyzer, claim-verifier, reviewer. 파일마다 출처 주석, 출처·레시피 표는 [agents/README.md](agents/README.md).
+- `scripts/install.sh`가 `~/.claude/agents/`에 링크한다. 새 agent는 세션을 다시 열어야 보일 수 있다(확인 필요: 버전마다).
+
 ## 3. 원본 clone 보호 (권장)
 두 겹으로 막는다. 예시: [settings.example.json](settings.example.json) — 기존 `~/.claude/settings.json`에 **합친다**(덮어쓰지 않는다. 먼저 백업). 예시의 `USER`, `$HOME/work`(원본 루트), `_method`(이 repo 위치), `~/worktrees`(worktree 위치)는 내 경로로 바꾼다. 예시에는 SessionStart hook(아래 "세션 시작 때")도 들어 있다.
 1. `permissions.deny`의 `Edit(//<루트>/[a-zA-Z0-9]*/[a-zA-Z0-9]*/**)`: 파일 수정 도구를 막는다. `_`·`.`로 시작하는 폴더(개인 문서)는 열어 둔다.
