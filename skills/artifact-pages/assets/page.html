@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;overflow-x:clip}
+/*PAGE_CSS*/
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body class="ap">
+<!-- 틀: 필요한 칸만 남기고 지운다. 순서는 결론 → 그림 하나 → 근거 → 하는 법·주의 → 남은 질문 → 끝줄. -->
+<header class="band hero"><div class="wrap">
+ <h1>{{HEADING}}</h1>
+ <p class="lede">독자: (누구). 이 페이지가 답하는 질문 한 줄.</p>
+ <div class="chips"><span class="chip">갱신 {{DATE}}</span><span class="chip">상태 현재</span></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <div class="tldr"><b>결론</b>무엇을 왜. 읽는 사람이 할 일이 있으면 여기에.</div>
+ <figure>
+  <!-- 그림 하나: 인라인 SVG 또는 HTML 박스. 라벨은 그림 안에, 범례 없이. -->
+  <figcaption>그림 설명 한 줄</figcaption>
+ </figure>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2><i></i>근거</h2>
+ <p class="what">숫자와 출처. 비교는 표 대신 막대나 단계로 보여줄 수 있으면 그렇게.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>항목</th><th>값</th><th>출처</th></tr></thead>
+  <tbody><tr><td>예시</td><td>-</td><td>-</td></tr></tbody>
+ </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2><i></i>하는 법·주의</h2>
+ <div class="cards">
+  <article class="card"><a href="#">카드 제목</a><p>한두 줄 설명</p><div class="meta"><span class="tag now">현재</span><span>갱신 {{DATE}}</span></div></article>
+ </div>
+ <div class="callout"><b>주의</b> 꼭 알아야 할 위험 한 가지.</div>
+</div></section>
+
+<footer class="band alt foot"><div class="wrap">
+ <p>원본: (경로 또는 링크) · 갱신 {{DATE}} · 커밋 (있으면)</p>
+ <p>이 페이지는 보기 좋은 사본이다. 고칠 때는 원본을 고친다.</p>
+</div></footer>
+</body>
+</html>

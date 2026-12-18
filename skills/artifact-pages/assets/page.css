@@ -1,0 +1,87 @@
+/* artifact-pages 페이지 틀. 규칙은 전부 .ap 한 클래스 아래 (사내 위키 html 매크로로 옮길 때 이 파일만 가져가면 된다).
+   색: 깊은 녹색 머리 띠 + 흰 본문 + 한 가지 경고색. 다크는 같은 생각의 밤 버전.
+   글꼴: Inter Tight(제목) + Inter / Noto Sans KR(본문). 페이지 head에서 Google Fonts를 부른다. */
+.ap{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c1614);--ink:light-dark(#14201d,#e4efe9);--mute:light-dark(#4f625c,#9db3ab);
+ --rule:light-dark(#d9e3df,#22332f);--panel:light-dark(#f3f7f5,#11201c);
+ --head:#00463c;--headink:#ffffff;--headmute:#bfe0d3;--lime:#e6f5c8;--warn:#ff6f59;
+ --ok:light-dark(#1d7a4f,#5fd49a);--ref:light-dark(#2f5f8a,#8ab8e6);--old:light-dark(#7a6a55,#c2b199);
+ --c:var(--head);
+ background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans KR",system-ui,sans-serif}
+.ap *{box-sizing:border-box;min-width:0}
+.ap a{color:inherit}
+.ap code{overflow-wrap:anywhere;font-size:.9em}
+.ap pre,.ap .scroll{overflow-x:auto}
+
+/* 띠와 폭 */
+.ap .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.ap .band+.band{border-top:1px solid var(--rule)}
+.ap .band.alt{background:var(--panel)}
+.ap .wrap{max-width:1240px;margin:0 auto}
+
+/* 머리 띠: 제목, 한 줄 설명, 칩, (목차면) 지도 */
+.ap .hero{background:var(--head);color:var(--headink)}
+.ap h1{font:700 clamp(32px,5vw,52px)/1.05 "Inter Tight","Noto Sans KR",sans-serif;margin:0 0 12px;text-wrap:balance}
+.ap .lede{color:var(--headmute);max-width:66ch;margin:0 0 20px}
+.ap .chips{display:flex;flex-wrap:wrap;gap:8px}
+.ap .chip{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.28);color:var(--lime)}
+.ap .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px;margin-top:8px}
+.ap .map a{display:block;text-decoration:none;background:rgba(255,255,255,.07);border-radius:10px;padding:14px 16px;border-top:5px solid var(--c)}
+.ap .map a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.ap .map b{display:block;font-size:18px}
+.ap .map .n{font:700 34px/1.1 "Inter Tight",sans-serif;display:block;margin-top:6px}
+.ap .map span{color:var(--headmute);font-size:13px}
+
+/* 제목과 결론 */
+.ap h2{font:700 clamp(22px,3vw,28px)/1.2 "Inter Tight","Noto Sans KR",sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ap h2 i{width:14px;height:14px;border-radius:3px;background:var(--c);flex:none}
+.ap h3{font-size:18px;margin:22px 0 8px}
+.ap .what{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.ap .tldr{border:1px solid var(--rule);border-radius:12px;padding:18px 22px;background:var(--panel);font-size:17px;max-width:80ch}
+.ap .tldr b:first-child{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+
+/* 카드 */
+.ap .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.ap .card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.ap .card>a{font-weight:600;font-size:17px;text-decoration:none}
+.ap .card>a:hover{text-decoration:underline}
+.ap .card p{margin:0;color:var(--mute);font-size:14px}
+.ap .card.big{border-width:2px;border-color:var(--c)}
+.ap .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.ap .empty{color:var(--mute);border:1px dashed var(--rule);border-radius:10px;padding:14px 16px}
+
+/* 상태 태그: 현재 / 참고 / 낡음 / 끊김 */
+.ap .tag{display:inline-block;font-size:12px;font-weight:600;line-height:1.6;padding:0 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.ap .tag.now{color:var(--ok)}.ap .tag.ref{color:var(--ref)}.ap .tag.old{color:var(--old)}
+.ap .tag.bad{color:var(--warn)}
+.ap .tag.plain{color:var(--mute)}
+
+/* 경고 */
+.ap .callout{border:1px solid var(--warn);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+.ap .callout b{color:var(--warn)}
+.ap .callout ul{margin:6px 0 0;padding-inline-start:20px}
+
+/* 표 */
+.ap table{border-collapse:collapse;width:100%}
+.ap th,.ap td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ap th{font-size:14px;color:var(--mute);font-weight:600}
+
+/* 다이어그램 자리: 인라인 SVG나 HTML 박스를 넣는다 */
+.ap figure{margin:18px 0;border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--panel)}
+.ap figure svg{display:block;width:100%;height:auto}
+.ap figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+
+/* live embed 자리: 테두리·여백·배경 없음(embed가 자기 틀을 그린다) */
+.ap .embed{margin-top:4px}
+.ap .embed>a{display:inline-block;padding:10px 0;font-weight:600}
+
+/* 끝줄: 원본, 날짜, 커밋 */
+.ap .foot{font-size:13px;color:var(--mute)}
+.ap .foot p{margin:4px 0}
+
+@media(max-width:600px){.ap table{font-size:13px}
+ .ap .stack thead{display:none}.ap .stack tr{display:grid;padding-block:10px}
+ .ap .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}
+ .ap .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em}
+ .ap .stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.ap *{transition:none!important;animation:none!important}}
