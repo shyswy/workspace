@@ -247,7 +247,7 @@ def build(reg, path, live):
             f'처음이면 바로 아래 메인 페이지부터 본다.</p><div class="chips">{counts}</div></div></header>\n')
     embed_js = ""
     if main:
-        body += (f'<section class="band"><div class="wrap"><h2><i></i>처음이면 여기부터: {esc(main["title"])}</h2>'
+        body += (f'<section class="band" style="--c:{COLORS[2]}"><div class="wrap"><h2><i></i>처음이면 여기부터: {esc(main["title"])}</h2>'
                  f'<div class="meta" style="margin-bottom:10px">{card_meta_inline(main)}</div>'
                  f'<div class="embed" id="main-embed" title="{esc(main["title"])}">'
                  f'<a href="{esc(main["url"])}">{esc(main["title"])} 열기</a>'
