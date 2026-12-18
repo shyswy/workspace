@@ -54,6 +54,9 @@
 .ap .up{margin-inline-start:auto;font:400 14px/1 "Inter","Noto Sans KR",sans-serif;color:var(--mute);text-decoration:none}
 .ap section[id]{scroll-margin-top:8px}
 .ap .card{scroll-margin-top:16px}
+.ap .toc-col li.old a,.ap .card.old>a{color:var(--mute);font-weight:400}
+.ap .card.old{background:var(--panel)}
+.ap .card .newer{color:var(--ink);font-weight:600}
 .ap .card:target{outline:3px solid var(--c);outline-offset:3px}
 
 /* 제목과 결론 */

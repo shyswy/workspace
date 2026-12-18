@@ -22,6 +22,8 @@
       summary: <한 줄>                 # 선택
       main: true                      # 선택, 그룹당 하나: 프로젝트 목차 맨 위 live embed
       owner: me|<이름>                 # 기본 me. 남의 페이지는 "참고" 칸에 링크만
+      newer: https://...              # 선택: 이 페이지를 대체한 최신 페이지. 카드에 "최신:" 링크
+  status는 페이지 내용(배너, 정본 여부)을 보고 정한다. 목차는 현재 → 참고 → 낡음 순, 낡음은 흐리게.
 
 live.json: 페이지 도구의 목록 결과(artifacts 배열, 또는 그것을 담은 객체). 항목의 slug·url·title·rel(mine|shared)을 본다.
   목록에 있는데 live에 없음 → 끊김 / 제목이 [목적·그룹] 주제와 다름 → 제목 다름 / live의 내 페이지인데 어느 목록에도 없음 → 미등록.
@@ -106,6 +108,10 @@ def validate(reg, path):
         seen.add(key)
         if p.get("main"):
             mains += 1
+            if p.get("status", "현재") != "현재":
+                errs.append(f"{where}: main인데 status가 현재가 아님")
+        if p.get("newer") and not str(p["newer"]).startswith("https://"):
+            errs.append(f"{where}: newer가 https://가 아님")
     if mains > 1:
         errs.append(f"{path}: main이 {mains}개 (그룹당 하나)")
     hub = reg.get("hub")
@@ -153,6 +159,9 @@ def match(p, live):
 
 def annotate(regs, live):
     """항목마다 _live(찾은 항목), _issue(끊김/제목 다름)를 붙이고, 미등록 live 목록을 돌려준다."""
+    for reg in regs:
+        for p in reg.get("pages") or []:
+            NEWER_TITLES[p.get("url")] = p.get("title")
     if live is None:
         return []
     known = set()
@@ -197,9 +206,21 @@ def status_tag(p):
     return f'<span class="tag {STATUSES.get(st, "now")}">{esc(st)}</span>'
 
 
-def toc_items(ps):
+ORDER = {"현재": 0, "참고": 1, "낡음": 2}
+
+
+def ordered(ps):
+    """현재 → 참고 → 낡음, 같은 상태 안에서는 최근 갱신 먼저."""
     ps = sorted(ps, key=lambda p: str(p.get("updated")), reverse=True)
-    return "".join(f'<li><a href="#{pid(p)}">{esc(p["title"])}</a>{status_tag(p)}</li>' for p in ps)
+    return sorted(ps, key=lambda p: ORDER.get(p.get("status", "현재"), 1))
+
+
+def toc_items(ps):
+    out = []
+    for p in ordered(ps):
+        cls = ' class="old"' if p.get("status") == "낡음" else ""
+        out.append(f'<li{cls}><a href="#{pid(p)}">{esc(p["title"])}</a>{status_tag(p)}</li>')
+    return "".join(out)
 
 
 def toc_col(title, href, color, n, inner, extra=""):
@@ -225,13 +246,19 @@ def card(p, group, color, big=False):
         meta = f'<span class="tag plain">{esc(group)}</span>' + meta
     summary = f'<p>{esc(p["summary"])}</p>' if p.get("summary") else ""
     src = f'<p>원본 <code>{esc(p["src"])}</code></p>' if p.get("src") else ""
-    cls = "card big" if big else "card"
+    if p.get("newer"):
+        nt = NEWER_TITLES.get(p["newer"], "새 페이지")
+        summary = f'<p class="newer">최신: <a href="{esc(p["newer"])}">{esc(nt)}</a></p>' + summary
+    cls = ("card big" if big else "card") + (" old" if p.get("status") == "낡음" else "")
     return (f'<article class="{cls}" id="{pid(p)}" style="--c:{color}"><a href="{esc(p["url"])}">{esc(p["title"])}</a>'
             f'{summary}<div class="meta">{meta}</div>{src}</article>')
 
 
+NEWER_TITLES = {}  # url → 제목. newer 링크 글자에 쓴다(annotate가 채움)
+
+
 def cards(ps, group, color):
-    ps = sorted(ps, key=lambda p: str(p.get("updated")), reverse=True)
+    ps = ordered(ps)
     if not ps:
         return '<p class="empty">아직 없다.</p>'
     return '<div class="cards">' + "".join(card(p, group, color) for p in ps) + "</div>"
@@ -478,7 +505,8 @@ def self_test():
     write(A, "group: aa\nhub: {url: 'https://x/hubA', slug: hA}\npages:\n"
              "  - {url: 'https://x/a1', slug: a1, title: 'A one', purpose: 안내, updated: 2026-01-02, main: true}\n"
              "  - {url: 'https://x/a2', slug: a2, title: 'A two', purpose: 공유, updated: 2026-01-01}\n"
-             "  - {url: 'https://x/o1', slug: o1, title: 'Other', purpose: 안내, updated: 2026-01-01, owner: kim}\n")
+             "  - {url: 'https://x/o1', slug: o1, title: 'Other', purpose: 안내, updated: 2026-01-01, owner: kim}\n"
+             "  - {url: 'https://x/a3', slug: a3, title: 'A old', purpose: 안내, status: 낡음, updated: 2026-02-01, newer: 'https://x/a1'}\n")
     write(B, "group: bb\npages:\n"
              "  - {url: 'https://x/b1', slug: b1, title: 'B one', purpose: 보고, status: 낡음, updated: 2026-01-03}\n")
     write(L, json.dumps({"artifacts": [
@@ -499,8 +527,11 @@ def self_test():
     ok(0 < ha.find('id="toc"') < ha.find('class="cards"') < ha.find('id="preview"'), "목차가 맨 앞, 미리보기가 맨 뒤가 아님")
     import re as _re
     ids = set(_re.findall(r'<article class="card[^"]*" id="(p-[0-9a-f]{8})"', ha))
-    links = set(_re.findall(r'<li><a href="#(p-[0-9a-f]{8})"', ha))
-    ok(links and links <= ids and len(links) == 3, f"목차 링크가 카드 앵커와 안 맞음: {links} / {ids}")
+    links = set(_re.findall(r'<li[^>]*><a href="#(p-[0-9a-f]{8})"', ha))
+    ok(links and links <= ids and len(links) == 4, f"목차 링크가 카드 앵커와 안 맞음: {links} / {ids}")
+    toc = ha[ha.find('id="toc"'):ha.find('</nav>')]
+    ok(toc.find("A one") < toc.find("A old") and '<li class="old">' in toc, "낡음이 목차에서 뒤로 안 가거나 흐리게 안 됨")
+    ok('최신: <a href="https://x/a1">A one</a>' in ha, "newer 링크 없음")
     ok("<title>[목록·aa] 페이지 목차</title>" in ha and 'name="claude:search"' in ha, "목차 title/search meta 없음")
     ok("kim의 페이지" in ha and "공유: 나만" in ha, "남의 페이지 표시나 공유 범위 표시 없음")
     ok("<script>" not in ha.replace('<script type="module">', ""), "embed 말고 다른 스크립트가 있음")
@@ -521,9 +552,10 @@ def self_test():
     bad = os.path.join(d, "bad.yaml")
     write(bad, "group: cc\npages:\n"
                "  - {url: 'http://x/1', slug: s, title: t, purpose: 기타, updated: 2026-01-01, main: true}\n"
-               "  - {url: 'https://x/2', slug: s, title: '', purpose: 안내, status: 몰라, main: true}\n")
+               "  - {url: 'https://x/2', slug: s, title: '', purpose: 안내, status: 몰라, main: true}\n"
+               "  - {url: 'https://x/3', slug: s3, title: o, purpose: 안내, status: 낡음, updated: 2026-01-01, main: true}\n")
     code, out = run(["check", bad])
-    for want in ("https://가 아님", "purpose는", "title 없음", "status는", "updated 없음", "두 번", "main이 2개"):
+    for want in ("https://가 아님", "purpose는", "title 없음", "status는", "updated 없음", "두 번", "main이 3개", "main인데"):
         ok(code == 1 and want in out, f"형식 오류 '{want}'를 못 잡음")
     code, out = run(["check", A, A])
     ok(code == 1 and "둘 이상" in out, "같은 그룹 목록 파일 둘을 못 잡음")
