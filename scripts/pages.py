@@ -29,6 +29,7 @@ live.json: 페이지 도구의 목록 결과(artifacts 배열, 또는 그것을 
 종료 코드: 형식 오류가 있으면 1, 아니면 0 (끊김·미등록은 표시만 한다).
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -184,6 +185,31 @@ def doc(title, search, body, embed_js=""):
         + body + embed_js + "</body>\n</html>\n")
 
 
+def pid(p):
+    """카드 앵커. 목차에서 눌러 바로 그 카드로 간다(ASCII만, 해시 규칙)."""
+    return "p-" + hashlib.sha1(str(p.get("slug") or p["url"]).encode()).hexdigest()[:8]
+
+
+def status_tag(p):
+    if p.get("_issue"):
+        return f'<span class="tag bad">{esc(p["_issue"])}</span>'
+    st = p.get("status", "현재")
+    return f'<span class="tag {STATUSES.get(st, "now")}">{esc(st)}</span>'
+
+
+def toc_items(ps):
+    ps = sorted(ps, key=lambda p: str(p.get("updated")), reverse=True)
+    return "".join(f'<li><a href="#{pid(p)}">{esc(p["title"])}</a>{status_tag(p)}</li>' for p in ps)
+
+
+def toc_col(title, href, color, n, inner, extra=""):
+    return (f'<div class="toc-col" style="--c:{color}"><h3><i></i><a href="#{href}">{esc(title)}</a>'
+            f'<span class="n">{n}</span></h3>{extra}<ol>{inner}</ol></div>')
+
+
+UP = '<a class="up" href="#toc">↑ 목차</a>'
+
+
 def card(p, group, color, big=False):
     a = p.get("_live") or {}
     tags = [f'<span class="tag {STATUSES.get(p.get("status", "현재"), "now")}">{esc(p.get("status", "현재"))}</span>']
@@ -200,7 +226,7 @@ def card(p, group, color, big=False):
     summary = f'<p>{esc(p["summary"])}</p>' if p.get("summary") else ""
     src = f'<p>원본 <code>{esc(p["src"])}</code></p>' if p.get("src") else ""
     cls = "card big" if big else "card"
-    return (f'<article class="{cls}" style="--c:{color}"><a href="{esc(p["url"])}">{esc(p["title"])}</a>'
+    return (f'<article class="{cls}" id="{pid(p)}" style="--c:{color}"><a href="{esc(p["url"])}">{esc(p["title"])}</a>'
             f'{summary}<div class="meta">{meta}</div>{src}</article>')
 
 
@@ -240,88 +266,92 @@ def build(reg, path, live):
     mine = [p for p in pages if is_mine(p)]
     others = [p for p in pages if not is_mine(p)]
     main = next((p for p in mine if p.get("main")), None)
-    counts = "".join(f'<span class="chip">{k} {sum(1 for p in mine if p["purpose"] == k)}</span>'
-                     for k in PURPOSES if any(p["purpose"] == k for p in mine))
-    body = (f'<header class="band hero"><div class="wrap"><h1>{esc(group)} 페이지</h1>'
-            f'<p class="lede">{esc(group)} 프로젝트에서 만든 페이지를 목적별로 묶은 목차다. '
-            f'처음이면 바로 아래 메인 페이지부터 본다.</p><div class="chips">{counts}</div></div></header>\n')
-    embed_js = ""
-    if main:
-        body += (f'<section class="band" style="--c:{COLORS[2]}"><div class="wrap"><h2><i></i>처음이면 여기부터: {esc(main["title"])}</h2>'
-                 f'<div class="meta" style="margin-bottom:10px">{card_meta_inline(main)}</div>'
-                 f'<div class="embed" id="main-embed" title="{esc(main["title"])}">'
-                 f'<a href="{esc(main["url"])}">{esc(main["title"])} 열기</a>'
-                 f'<p class="what">페이지가 여기 바로 안 보이면 위 링크로 연다(보는 사람에게 그 페이지 권한이 있어야 보인다).</p>'
-                 f'</div></div></section>\n')
-        embed_js = ('<script type="module">\n{\nconst el=document.getElementById("main-embed");\n'
-                    'const embed=await self.claude?.use?.("embed");\n'
-                    f'await embed?.render?.(el,{{server:"Artifacts",tool:"render_artifact",input:{{slug:{json.dumps(main["url"])}}}}});\n'
-                    '}\n</script>\n')
-    box = issues_box([reg], [])
-    if box:
-        body += f'<section class="band"><div class="wrap">{box}</div></section>\n'
+    secs, cols = [], []
     for i, k in enumerate(PURPOSES):
         ps = [p for p in mine if p["purpose"] == k]
         if not ps:
             continue
-        c = COLORS[i % len(COLORS)]
-        body += (f'<section class="band{" alt" if i % 2 else ""}" style="--c:{c}"><div class="wrap">'
-                 f'<h2><i></i>{k}</h2><p class="what">{PURPOSE_WHAT[k]}</p>{cards(ps, "", c)}</div></section>\n')
+        c, sid = COLORS[i % len(COLORS)], f"s-{i + 1}"
+        cols.append(toc_col(k, sid, c, len(ps), toc_items(ps)))
+        secs.append(f'<section class="band{" alt" if len(secs) % 2 else ""}" id="{sid}" style="--c:{c}"><div class="wrap">'
+                    f'<h2><i></i>{k}{UP}</h2><p class="what">{PURPOSE_WHAT[k]}</p>{cards(ps, "", c)}</div></section>\n')
     if others:
-        body += ('<section class="band alt" style="--c:#8a99a6"><div class="wrap"><h2><i></i>참고: 남의 페이지</h2>'
-                 '<p class="what">다른 사람이 공유해 준 페이지. 링크만 모은다.</p>'
-                 f'{cards(others, "", "#8a99a6")}</div></section>\n')
+        c = "#8a99a6"
+        cols.append(toc_col("참고: 남의 페이지", "s-ref", c, len(others), toc_items(others)))
+        secs.append(f'<section class="band{" alt" if len(secs) % 2 else ""}" id="s-ref" style="--c:{c}"><div class="wrap">'
+                    f'<h2><i></i>참고: 남의 페이지{UP}</h2><p class="what">다른 사람이 공유해 준 페이지. 링크만 모은다.</p>'
+                    f'{cards(others, "", c)}</div></section>\n')
+    start = ""
+    if main:
+        start = (f'<p class="toc-start"><b>처음이면 여기부터</b> <a href="#{pid(main)}">{esc(main["title"])}</a>'
+                 f'<span class="links"><a href="{esc(main["url"])}">열기 ↗</a><a href="#preview">여기서 미리보기 ↓</a></span></p>')
+    body = (f'<header class="band hero slim"><div class="wrap"><h1>{esc(group)} 페이지</h1>'
+            f'<p class="lede">{esc(group)} 프로젝트 페이지 {len(mine)}개{f" + 참고 {len(others)}개" if others else ""}. '
+            '아래 목차에서 제목을 누르면 그 카드로 간다.</p></div></header>\n'
+            f'<section class="band toc" id="toc"><div class="wrap">{start}'
+            f'<nav class="toc-grid" aria-label="목차">{"".join(cols)}</nav>{issues_box([reg], [])}</div></section>\n')
+    body += "".join(secs)
+    embed_js = ""
+    if main:
+        body += (f'<section class="band" id="preview" style="--c:{COLORS[2]}"><div class="wrap">'
+                 f'<h2><i></i>미리보기: {esc(main["title"])}{UP}</h2>'
+                 f'<div class="embed" id="main-embed" title="{esc(main["title"])}">'
+                 f'<a href="{esc(main["url"])}">{esc(main["title"])} 열기</a>'
+                 '<p class="what">페이지가 여기 바로 안 보이면 위 링크로 연다(보는 사람에게 그 페이지 권한이 있어야 보인다).</p>'
+                 '</div></div></section>\n')
+        embed_js = ('<script type="module">\n{\nconst el=document.getElementById("main-embed");\n'
+                    'const embed=await self.claude?.use?.("embed");\n'
+                    f'await embed?.render?.(el,{{server:"Artifacts",tool:"render_artifact",input:{{slug:{json.dumps(main["url"])}}}}});\n'
+                    '}\n</script>\n')
     body += foot([path], f"pages.py build {os.path.basename(path)}")
-    search = (f"{group} 프로젝트의 페이지 목차. 메인 페이지를 위에 띄우고 아래에 목적별(보고, 공유, 안내, 현황) 카드로 "
-              "페이지 링크, 상태, 갱신일, 원본 위치를 보여준다. 색인, 포털, 북마크 모음과 비슷하다.")
+    search = (f"{group} 프로젝트의 페이지 목차. 첫 화면에 목적별(보고, 공유, 안내, 현황) 목차가 칸으로 나뉘어 있고, 제목을 누르면 "
+              "그 페이지 카드로 간다. 카드에 링크, 상태, 갱신일, 원본 위치가 있고 맨 아래에 메인 페이지 미리보기가 있다. "
+              "색인, 포털, 북마크 모음과 비슷하다.")
     return doc(f"[목록·{group}] 페이지 목차", search, body, embed_js)
 
 
-def card_meta_inline(p):
-    return (f'<span class="tag {STATUSES.get(p.get("status", "현재"), "now")}">{esc(p.get("status", "현재"))}</span>'
-            f'<span>갱신 {esc(p["updated"])}</span>')
-
-
 def top(regs, paths, live, unregistered):
-    nav, secs = [], []
+    cols, secs = [], []
     for i, reg in enumerate(regs):
         g, c = reg["group"], COLORS[i % len(COLORS)]
         pages = reg.get("pages") or []
         mine = [p for p in pages if is_mine(p)]
+        others = [p for p in pages if not is_mine(p)]
         anchor = "g-" + str(i + 1)
-        nav.append(f'<a href="#{anchor}" style="--c:{c}"><b>{esc(g)}</b><span class="n">{len(mine)}</span>'
-                   f'<span>{"페이지" if mine else "아직 없음"}{" · 목차 있음" if reg.get("hub") else ""}</span></a>')
-        inner = ""
         hub = reg.get("hub")
+        items, inner = "", ""
         if hub:
             inner += ('<div class="cards" style="margin-bottom:14px">'
-                      f'<article class="card big" style="--c:{c}"><a href="{esc(hub["url"])}">{esc(g)} 페이지 목차 열기</a>'
-                      f'<p>메인 페이지와 목적별 카드가 있는 {esc(g)} 전용 목차.</p></article></div>')
+                      f'<article class="card big" style="--c:{c}"><a href="{esc(hub["url"])}">{esc(g)} 페이지 목차 열기 ↗</a>'
+                      f'<p>메인 페이지 미리보기와 목적별 카드가 있는 {esc(g)} 전용 목차.</p></article></div>')
         for k in PURPOSES:
             ps = [p for p in mine if p["purpose"] == k]
             if ps:
+                items += f'<li class="sub">{k}</li>' + toc_items(ps)
                 inner += f"<h3>{k}</h3>" + cards(ps, "", c)
-        others = [p for p in pages if not is_mine(p)]
         if others:
+            items += '<li class="sub">참고: 남의 페이지</li>' + toc_items(others)
             inner += "<h3>참고: 남의 페이지</h3>" + cards(others, "", c)
         if not pages:
+            items += '<li class="sub">아직 없음</li>'
             inner += '<p class="empty">아직 없다.</p>'
+        extra = f'<a class="hub" href="{esc(hub["url"])}">{esc(g)} 전용 목차 열기 ↗</a>' if hub else ""
+        cols.append(toc_col(g, anchor, c, len(mine), items, extra))
         secs.append(f'<section class="band{" alt" if i % 2 else ""}" id="{anchor}" style="--c:{c}"><div class="wrap">'
-                    f'<h2><i></i>{esc(g)}</h2>{inner}</div></section>\n')
-    body = ('<header class="band hero"><div class="wrap"><h1>내 페이지</h1>'
-            '<p class="lede">만든 페이지를 프로젝트(그룹)별로 묶은 목차다. 제목은 <b>[목적·그룹] 주제</b>. '
-            '페이지가 많은 프로젝트는 자기 목차가 따로 있다.</p>'
-            f'<nav class="map" aria-label="그룹">{"".join(nav)}</nav></div></header>\n')
-    box = issues_box(regs, unregistered)
-    if box:
-        body += f'<section class="band"><div class="wrap">{box}</div></section>\n'
+                    f'<h2><i></i>{esc(g)}{UP}</h2>{inner}</div></section>\n')
+    body = ('<header class="band hero slim"><div class="wrap"><h1>내 페이지</h1>'
+            '<p class="lede">프로젝트(그룹)마다 한 칸. 제목을 누르면 그 카드로 가고, 전용 목차가 있는 프로젝트는 칸 맨 위 링크로 연다.</p>'
+            '</div></header>\n'
+            f'<section class="band toc" id="toc"><div class="wrap"><nav class="toc-grid" aria-label="목차">{"".join(cols)}</nav>'
+            f'{issues_box(regs, unregistered)}</div></section>\n')
     body += "".join(secs)
     body += ('<section class="band"><div class="wrap"><h2><i></i>규칙</h2><p class="what">'
              f'목적은 {", ".join(PURPOSES)}. 목차 자신만 <code>[목록] …</code> / <code>[목록·그룹] …</code>. '
              '페이지를 만들면 그 그룹 목록 파일에 한 항목을 더하고 목차를 다시 만든다.</p></div></section>\n')
     body += foot(paths, "pages.py top <목록 파일들>")
-    search = ("내가 만든 페이지 전체 목차. 프로젝트(그룹)마다 칸이 있고, 칸 안에 목적별 카드로 페이지 링크, 상태, 갱신일, "
-              "원본 위치를 보여준다. 끊긴 링크와 목록에 없는 페이지도 표시한다. 색인, 포털, 북마크 모음과 비슷하다.")
+    search = ("내가 만든 페이지 전체 목차. 첫 화면에 프로젝트(그룹)마다 한 칸씩 목적별 페이지 제목이 나뉘어 있고, 제목을 누르면 "
+              "그 카드로 간다. 카드에 링크, 상태, 갱신일, 원본 위치가 있고 끊긴 링크와 목록에 없는 페이지도 표시한다. "
+              "색인, 포털, 북마크 모음과 비슷하다.")
     return doc("[목록] 내 페이지", search, body)
 
 
@@ -466,6 +496,11 @@ def self_test():
     ok("https://x/a1" in ha and "https://x/b1" not in ha, "프로젝트 목차에 다른 그룹 항목이 섞임")
     ok("끊김" in ha and "A two" in ha, "끊긴 링크(a2) 표시 없음")
     ok('id="main-embed"' in ha and 'render_artifact' in ha, "main embed 없음")
+    ok(0 < ha.find('id="toc"') < ha.find('class="cards"') < ha.find('id="preview"'), "목차가 맨 앞, 미리보기가 맨 뒤가 아님")
+    import re as _re
+    ids = set(_re.findall(r'<article class="card[^"]*" id="(p-[0-9a-f]{8})"', ha))
+    links = set(_re.findall(r'<li><a href="#(p-[0-9a-f]{8})"', ha))
+    ok(links and links <= ids and len(links) == 3, f"목차 링크가 카드 앵커와 안 맞음: {links} / {ids}")
     ok("<title>[목록·aa] 페이지 목차</title>" in ha and 'name="claude:search"' in ha, "목차 title/search meta 없음")
     ok("kim의 페이지" in ha and "공유: 나만" in ha, "남의 페이지 표시나 공유 범위 표시 없음")
     ok("<script>" not in ha.replace('<script type="module">', ""), "embed 말고 다른 스크립트가 있음")
@@ -477,6 +512,8 @@ def self_test():
     ok("[목록·aa]" not in ht.split("미등록", 1)[-1].split("</ul>", 1)[0], "목차 자신이 미등록으로 나옴")
     ok("someone else" not in ht, "공유받은 미등록 페이지가 미등록으로 나옴")
     ok("https://x/hubA" in ht, "맨 위 목차에 프로젝트 목차 카드 없음")
+    ok(0 < ht.find('id="toc"') < ht.find('<article'), "맨 위 목차에서 목차가 카드보다 앞이 아님")
+    ok(ht.count('<div class="toc-col"') == 2, "그룹마다 목차 칸 하나가 아님")
     code, out = run(["check", A, B, "--live", L])
     ok(code == 0 and "| 끊김 | aa | A two |" in out and "| 미등록 |" in out, f"check 표 이상: {out}")
     code, out = run(["build", A, B, "-o", oa])

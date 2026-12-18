@@ -32,6 +32,30 @@
 .ap .map .n{font:700 34px/1.1 "Inter Tight",sans-serif;display:block;margin-top:6px}
 .ap .map span{color:var(--headmute);font-size:13px}
 
+/* 맨 앞 목차: 칸마다 제목 목록, 누르면 그 카드로 */
+.ap .hero.slim{padding-block:clamp(20px,3vw,36px)}
+.ap .hero.slim .lede{margin:0}
+.ap .toc-start{font-size:17px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.ap .toc-start a{font-weight:600}
+.ap .toc-start .links{display:flex;gap:14px;margin-inline-start:auto;font-size:15px}
+.ap .toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:start}
+.ap .toc-col{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.ap .toc-col h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:8px}
+.ap .toc-col h3 i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.ap .toc-col h3 a{text-decoration:none}
+.ap .toc-col h3 .n{margin-inline-start:auto;color:var(--mute);font-weight:400;font-size:14px}
+.ap .toc-col .hub{display:block;margin:0 0 6px;font-weight:600;color:var(--c)}
+.ap .toc-col ol{list-style:none;margin:0;padding:0}
+.ap .toc-col li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--rule)}
+.ap .toc-col li a{text-decoration:none;font-weight:600;line-height:1.35}
+.ap .toc-col li a:hover{text-decoration:underline}
+.ap .toc-col li.sub{display:block;border-top:0;padding:12px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}
+.ap .toc-col li.sub+li{border-top:0}
+.ap .up{margin-inline-start:auto;font:400 14px/1 "Inter","Noto Sans KR",sans-serif;color:var(--mute);text-decoration:none}
+.ap section[id]{scroll-margin-top:8px}
+.ap .card{scroll-margin-top:16px}
+.ap .card:target{outline:3px solid var(--c);outline-offset:3px}
+
 /* 제목과 결론 */
 .ap h2{font:700 clamp(22px,3vw,28px)/1.2 "Inter Tight","Noto Sans KR",sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ap h2 i{width:14px;height:14px;border-radius:3px;background:var(--c);flex:none}
