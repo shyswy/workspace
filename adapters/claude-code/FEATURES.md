@@ -27,7 +27,7 @@
 | 자리를 비우며 진행을 보고 싶음 | `--remote-control`, `--bg` | 다른 기기에서 확인 | 외부 연결이라 회사 정책 확인 필요 |
 | 반복 절차가 생김 | skill 만들기 (`skill-creator`), `claude plugin eval`로 시험 | 다음부터 말 한 마디로 | description이 트리거를 정한다 |
 | 설정이 꼬임, hook이 안 돎 | `/doctor`, `--debug=hooks`, `--safe-mode` | 원인을 나눠 본다 | |
-| 팀에 보여줄 보고·분석·설명 | 아티팩트 페이지 (claude-artifacts) | 읽기 좋은 페이지, 기본 나만 보기 | 공유 범위는 사람이 claude.ai에서. 비밀값 금지 |
+| 팀에 보여줄 보고·분석·설명 | 아티팩트 페이지 (claude-artifacts) | 읽기 좋은 페이지, 기본 나만 보기 | 공유 범위는 사람이 claude.ai에서. 비밀값 금지. 틀·목차는 `artifact-pages` |
 | 여러 worktree 세션을 구분하기 어려움 | statusline | 하단에 브랜치·작업 ID·비용 | 표시 스크립트 하나 |
 | 비용이 걱정되는 긴 일 | 모델·`--effort` 낮추기, fast mode, 사용량 확인 명령 | 단순한 일은 가볍게 | 명령 이름은 버전마다 확인 필요 |
 | 많은 단계를 여러 에이전트로 나눠 돌리고 싶음 | Workflow (다중 에이전트 스크립트) | 단계·검증을 고정된 순서로 | 사용자가 명시적으로 원할 때만. 토큰이 많이 든다 |

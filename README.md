@@ -85,7 +85,7 @@ skill이 필요할 때 읽음 ←──────── _env/profile.md (트�
 |---|---|
 | [AGENTS.md](AGENTS.md) | 항상 로드되는 core 규칙 (40줄 이하, 도구 중립) |
 | [METHOD.md](METHOD.md) | 왜 이렇게 하는가: 원칙과 근거, 크기, 단계, 문서를 어디에 둘지(네 질문), 병렬·조율, 같이 개발하기, 경계 |
-| [skills/](skills/) | Agent Skills 10개: `research`(조사: 분류 → 병렬 agent → 출처 검증), `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(base 따라가기·조율), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 페이지), `task-close`(완료 기준), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고) |
+| [skills/](skills/) | Agent Skills 11개: `research`(조사: 분류 → 병렬 agent → 출처 검증), `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(base 따라가기·조율), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 제안), `artifact-pages`(페이지 틀·그룹 목록 파일·목차 생성), `task-close`(완료 기준), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고) |
 | [templates/](templates/) | `SPEC.md`, `REPORT.md`, `MR.md`(팀 독자용), `NOTE.md`(지식 노트), `ADR.md`, `handoff.md`, `inbox.md` |
 | [scripts/](scripts/) | `tasks.py`(작업 목록·조율 표), `kb.py`(지식 노트 색인·낡음), `change-map.py`(바뀐 것 요약), `skill-overlap.py`(skill 트리거 겹침), `demo.sh`(체험), `install.sh`, `check.sh`(repo 자체 검사) |
 | [adapters/](adapters/) | 도구별 연결: [claude-code](adapters/claude-code/README.md)(import, hook, [조사·검증·리뷰 agent 5개와 협업 레시피](adapters/claude-code/agents/README.md), [쓸 만한 기능 표](adapters/claude-code/FEATURES.md)), [orca](adapters/orca/README.md), [vscode](adapters/vscode/README.md), [kiro](adapters/kiro/README.md) |

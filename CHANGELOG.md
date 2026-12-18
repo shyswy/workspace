@@ -2,6 +2,13 @@
 
 형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
 
+## 2026-12-18 — 0.10.0 페이지 틀과 그룹별 목차 (`artifact-pages`, `pages.py`)
+- 손으로 고치던 목차가 삭제·이름 변경 뒤 조용히 틀어졌다(실사용에서 12줄 중 6줄이 삭제된 페이지, 실제 페이지 3개 누락). 목차 데이터를 그룹(프로젝트)별 YAML 목록 파일로 빼고, `scripts/pages.py`가 목차를 만든다(`build` 프로젝트 목차, `top` 맨 위 목차, `check` 대조, `new` 새 페이지 틀).
+- 페이지 도구 목록 결과(JSON)와 대조해 끊김·제목 다름·미등록을 표시. 묶는 기준이 제목이 아니라 목록 파일이라 프로젝트가 섞이지 않는다. 자기 검사를 `check.sh`에.
+- `skills/artifact-pages`: 그룹 판단 → 틀 → 보안 확인 → publish → 목록 파일 한 줄 → 목차 다시 만들기. 페이지 틀(`assets/page.css`·`page.html`)은 `.ap` 한 클래스 아래, 라이트·다크, JS 없이 동작(사내 위키 html 매크로로 옮길 수 있게).
+- 단일 페이지+탭은 버림: 페이지마다 공유 범위·버전·링크가 따로여야 하고 여러 세션이 같은 파일을 덮어쓴다.
+- `task-report` B 4·7번, METHOD 5장 "페이지 정리", 프로필 양식 `pages`, FEATURES가 새 skill을 가리킨다. 페이지는 사람이 달라고 했거나 승인했을 때만 만든다는 규칙도 같이 커밋(METHOD 5장, `task-report` A).
+
 ## 2026-12-17 — 0.9.0 조사·검증·리뷰 agent 5개, research skill, 협업 레시피
 - `adapters/claude-code/agents/`: web-researcher, codebase-locator, codebase-analyzer, claim-verifier, reviewer. 널리 알려진 원형(Anthropic multi-agent research system·CitationAgent, HumanLayer codebase agents, Chain-of-Verification, Claude Code code-reviewer 예시)을 그대로 또는 최소 수정. 파일마다 출처 주석, README에 출처·레시피 R1~R4·버린 것.
 - `skills/research`: lead 역할. 분류(웹 / repo 하나 / 여러 repo / 인수인계) → 규모 → 7요소 위임 병렬 → claim-verifier → 문서. Anthropic routing 패턴.
