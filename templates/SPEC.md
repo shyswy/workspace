@@ -12,6 +12,7 @@ base: main                    # 기준 브랜치 (origin/<base>를 따라간다)
 planned-at:                   # 계획을 세울 때 origin/<base> 커밋. 다시 시작할 때 "그 뒤 바뀐 것"을 본다
 touches:                      # 바꿀 경로·모듈 (쉼표, 앞부분 일치). 다른 작업·base 변경과 겹치는지 보는 데 쓴다
 depends:                      # 먼저 끝나야 하는 작업 ID (쉼표)
+parent:                       # 선택. 부모 작업 ID (자식 작업일 때, METHOD 6장 "부모·자식 작업")
 ---
 
 # 한 줄 제목

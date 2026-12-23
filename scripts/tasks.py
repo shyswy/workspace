@@ -28,7 +28,7 @@ import tempfile
 import time
 
 FIELDS = ["id", "title", "size", "status", "tracker", "tracker-mode", "repo", "branch", "worktree",
-          "base", "planned-at", "touches", "depends"]
+          "base", "planned-at", "touches", "depends", "parent"]
 STATUSES = {"todo", "active", "paused", "done", "dropped"}
 OPEN = {"active", "paused"}
 LIVE = OPEN | {"todo"}
@@ -234,6 +234,9 @@ def sync(tasks, others_days=14, every=None):
                 note("선행", t, f"depends `{dep}` 작업을 못 찾음 (이름이 바뀌었거나 합쳐졌나)")
             elif d["fm"].get("status") in ("done", "dropped"):
                 note("선행", t, f"선행 `{dep}`이 {d['fm']['status']}: 그 결과로 계획을 다시 확인")
+        parent = fm.get("parent")
+        if parent and parent not in by_id:
+            note("선행", t, f"parent `{parent}` 작업을 못 찾음 (이름이 바뀌었거나 합쳐졌나)")
         repo, is_wt = repo_dir(t)
         t["repo_dir"], t["is_wt"] = repo, is_wt
         if repo is None:
@@ -487,15 +490,15 @@ def main(argv):
         if tracker and fm.get("tracker", "") != tracker:
             continue
         newest = max(os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d))
-        rows.append([t["group"], fm["id"], st, fm.get("size", ""), fm.get("tracker", "") or "-",
+        rows.append([t["group"], fm["id"], fm.get("parent", "") or "-", st, fm.get("size", ""), fm.get("tracker", "") or "-",
                      fm.get("repo", ""), time.strftime("%Y-%m-%d", time.localtime(newest)),
                      fm.get("title", ""), short(d)])
-    head = ["group", "id", "status", "size", "tracker", "repo", "updated", "title", "folder"]
+    head = ["group", "id", "parent", "status", "size", "tracker", "repo", "updated", "title", "folder"]
     print("| " + " | ".join(head) + " |")
     print("|" + "---|" * len(head))
     order = {"active": 0, "paused": 1, "todo": 2, "done": 3, "dropped": 4}
-    rows.sort(key=lambda r: r[6], reverse=True)          # 최근에 바뀐 것부터
-    rows.sort(key=lambda r: order.get(r[2], 9))         # 상태 순 (안정 정렬)
+    rows.sort(key=lambda r: r[7], reverse=True)          # 최근에 바뀐 것부터
+    rows.sort(key=lambda r: order.get(r[3], 9))         # 상태 순 (안정 정렬)
     for r in rows:
         print("| " + " | ".join(r) + " |")
     label = {"open": " (active·paused. 나중 작업은 --todo, 전체는 --all, 조율은 --sync)", "todo": " (todo)", "all": ""}[mode]
