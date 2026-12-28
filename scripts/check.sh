@@ -5,7 +5,7 @@
 #  3. markdown 상대 링크가 가리키는 파일이 있다, templates/SPEC.md 머리말이 tasks.py와 맞는다
 #  4. 금지어 검사: WS_DENYLIST(한 줄에 정규식 하나, 이 repo 밖의 private 파일)의 패턴이 tracked 파일과 커밋 작성자에 없다
 #  5. 원본 보호 hook 테스트
-#  6. tasks.py·kb.py·pages.py 자기 검사, skill 트리거 겹침, 추적 중인 바이트코드
+#  6. tasks.py·backlog.py·kb.py·pages.py 자기 검사, skill 트리거 겹침, 추적 중인 바이트코드
 # 사용: WS_DENYLIST=~/path/public-denylist.txt [WS_REQUIRE_NOREPLY=1] scripts/check.sh
 #   WS_REQUIRE_NOREPLY=1: 커밋 이메일이 전부 GitHub noreply인지도 본다(공개 repo에 회사 이메일이 남지 않게)
 set -uo pipefail
@@ -48,6 +48,8 @@ EOF
 
 spec=$(python3 -I scripts/tasks.py --self-test)
 [ -z "$spec" ] && say "ok   SPEC 양식 머리말, 조율 검사" || { bad "SPEC 양식:"; echo "$spec"; }
+bl=$(python3 -I scripts/backlog.py --self-test)
+[ -z "$bl" ] && say "ok   나중 일 모으기(backlog.py)" || { bad "backlog.py:"; echo "$bl"; }
 note=$(python3 -I scripts/kb.py --self-test)
 [ -z "$note" ] && say "ok   NOTE 양식 머리말, 낡음 검사" || { bad "NOTE 양식:"; echo "$note"; }
 pg=$(python3 -I scripts/pages.py --self-test)

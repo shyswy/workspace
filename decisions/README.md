@@ -20,3 +20,4 @@
 | [0014](0014-knowledge-notes-not-a-separate-kb.md) | 따로 지식베이스를 두지 않고, 있는 폴더에 출처·맞춰 본 커밋이 있는 지식 노트 + 낡음 검사 | Proposed |
 | [0015](0015-work-with-others-through-team-surfaces.md) | 같이 개발할 때 내 구조는 나만, 남과는 팀이 쓰는 접점(MR·커밋·ADR·트래커)으로만. 남의 브랜치 겹침은 읽어서 찾는다 | Proposed |
 | [0016](0016-split-work-by-merge-review-and-shared-files.md) | 작업은 머지 단위·사람 검토 길이·공통 파일 등 축으로 나누는 방식을 고른다. 공통 파일·형식은 부모가 먼저 머지, 계보는 `parent:` | Proposed |
+| [0017](0017-later-work-is-reviewed-not-kept.md) | 나중 일은 쌓는 목록이 아니라 정기 심사 대상: 기록(종류·보류 이유·다시 볼 조건·재등장) → 모으기(`backlog.py`) → 선별(주 1회, 순서 있는 기준) → 적용(지금 / todo / 묶음 / 유지(조건 필수) / 버림) | Proposed |

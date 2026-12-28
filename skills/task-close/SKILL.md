@@ -23,7 +23,7 @@ description: 개발 작업(task 폴더·브랜치)을 끝낼 때 완료 기준(D
 위 표에 ✓ / ✗ / 해당 없음과 근거를 채워 보여주고, ✗ 항목마다 할 일을 제안한다.
 
 ## 3. 처리 (사용자 확인 후)
-- 3번: `task-capture` 형식으로 inbox에 옮기거나 트래커에 등록.
+- 3번: `task-capture` A 형식(종류, 보류 이유, 다시 볼 조건)으로 inbox에 옮기거나 트래커에 등록. 남은 걸 못 찾겠으면 `backlog.py <task 루트>`의 "DoD 3" 줄로 확인한다.
 - 4번: `decision-record` 절차대로. repo 위치는 manifest의 결정 기록 위치 표를 따르고, 없으면 한 번 묻고 표에 적는다.
 - 5번: handoff를 지우거나 요약으로 바꾼다. SPEC은 남긴다. 지식 노트는 무엇을 남길지 제목 목록을 보여주고 만든다(사실만, 작업 이야기는 빼고).
 - 6번: SPEC `status:`를 바꾼다. 프로필 `status-board`가 있으면 카드를 completed로. 트래커 쪽은 모드대로 `tracker-access`(worklog는 `worklog`)로 처리하고, 쓸 수 없으면 붙여넣을 문장을 준다.

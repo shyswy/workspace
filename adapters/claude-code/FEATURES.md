@@ -13,6 +13,7 @@
 | 하위 작업이 여럿 보임 | METHOD 6장 "나누기 방식 고르기" 표 (`task-start` "나누기:" 줄) | 따로 머지할 것만 worktree, 몇 시간짜리는 서브에이전트, 설계는 문서만 | 공통 파일은 부모가 먼저 머지. 자식 worktree는 도구의 부모 연결로(Orca `--parent-worktree`) |
 | 서로 독립인 조사가 여러 개 | 서브에이전트 병렬, 백그라운드 실행 | 기다리는 시간이 겹친다 | 토큰이 한꺼번에 든다 |
 | CI·긴 테스트·배포를 기다림 | 백그라운드 bash + Monitor, `/loop`(스스로 간격 조절) | 끝나면 알림, 계속 묻지 않는다 | 세션이 살아 있어야 한다 |
+| 나중 일이 쌓임 (inbox·todo·끝난 작업의 남은 일) | 주간 예약으로 `backlog.py --summary` → 바뀐 게 있으면 선별 요청 (`task-capture` B) | 계기가 없으면 선별이 안 돈다(decisions/0017) | 선별 결과는 사람이 승인. 예약 방법은 아래 줄 |
 | 매일·매주 같은 일 | 예약: 도구 쪽 예약(Orca automations) 또는 `/schedule`(클라우드) | 사람이 안 볼 때 미리 해 둔다 | 클라우드 예약은 로컬 파일·사내망에 못 닿는다. 로컬 일은 로컬 예약으로 |
 | 같은 실수를 두 번 함, 규칙을 매번 말로 시킴 | hooks (PreToolUse 차단, Stop 검사, SessionStart 주입, PreCompact 백업) | 규칙을 기억이 아니라 시스템으로 | 전역 설정 변경은 사람 확인. 관리 설정이 개인 hook을 막을 수 있다 |
 | 세션 시작마다 handoff·SPEC을 읽게 시킴 | SessionStart hook | worktree에 맞는 작업의 상태를 자동으로 띄운다 | 출력은 짧게 |
