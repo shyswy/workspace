@@ -19,7 +19,7 @@ Orca는 worktree와 에이전트 터미널을 관리하는 도구다. 방법론�
 | 작업 상태 한 줄 (`status-board`) | `orca worktree set --worktree path:<경로> --comment "<한 줄>" --workspace-status todo\|in-progress\|in-review\|completed`. 카드와 보드 칸에 보인다. skills가 시작·인계·리뷰·마무리 때 갱신 |
 | 아침 조율 브리핑 (예약) | `orca automations create --name "아침 조율 브리핑" --provider claude --trigger "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=40" --workspace <환경 folder> --precheck "tasks.py --sync --fetch --changed-since <상태.json> …" --prompt "<읽기만: 줄마다 영향 판단 → 브리핑 파일 덮어쓰기 → 카드 comment + --unread>"`. precheck가 지난번과 같으면 에이전트를 띄우지 않는다(토큰 0). 가벼운 모델은 `--extra-agent-args="--model …"` |
 | 주간 나중 일 선별 (예약) | `orca automations create --name "주간 나중 일 선별" --provider claude --trigger "FREQ=WEEKLY;BYDAY=<요일>;BYHOUR=<시>" --workspace <환경 folder> --precheck "backlog.py --summary <프로필 backlog 인자>" --prompt "<읽기만: backlog.py 표 → task-capture B 심사 → 승인 표를 파일로 남기고 카드 comment>"`. 처리는 사람이 승인한 뒤 |
-| 밤샘 개선 (`night-loop`) | 밤샘 전용 worktree 하나를 두고 `orca agent launch --agent claude --worktree path:<경로> --surface terminal --prompt "/loop night-loop 밤 진행: <실행 폴더>"`. 예약이 아니라 부를 때만 띄운다 |
+| 밤샘 개선 (`night-loop`) | 밤샘 전용 worktree 하나를 두고 `orca terminal create --worktree path:<경로> --title "[밤샘] <프로젝트>" --command "claude --permission-mode <허락된 모드> '/loop night-loop 밤 진행: <실행 폴더>'" --json`. `agent launch`는 권한 모드를 고를 수 없어 승인 창에서 멈출 수 있다. 띄운 뒤 `orca terminal read --terminal <handle>`로 모드와 시작을 확인한다. 예약이 아니라 부를 때만 띄운다 |
 | 밤샘 끊김 감시 (예약) | 밤 시간에 매시간, `--precheck "night.py stale <실행 폴더의 부모>…"`. 끊긴 실행이 있을 때만 에이전트가 떠서 위 명령으로 이어받을 세션을 띄운다. 없으면 비용 0 |
 | 정리 (Close 뒤) | `orca worktree rm` (브랜치는 남는다). GUI 삭제의 "브랜치도 지울까?"는 push 안 한 커밋이 있으면 거절 |
 

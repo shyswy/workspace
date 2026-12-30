@@ -5,7 +5,7 @@
   python3 -I night.py init <실행 폴더> --until HH:MM [--repo <worktree> --base origin/main] [--profile <파일>]
                       [--backlog <backlog.py --json 결과>] [--max-branches 5] [--max-open 8] [--max-lines 400] [--wrap 60]
       실행 폴더에 run.json(상태), LEDGER.md(할 일 판정표), log.jsonl(시도 기록)을 만들고 주인 번호를 찍는다.
-      같은 부모 아래 지난 실행에서 남은 일(결정 필요·막힘·나중)을 이어 넣고, 아직 머지 안 된 밤 브랜치가 --max-open에 차면 새 브랜치를 줄인다
+      같은 부모 아래 지난 실행에서 안 끝난 일(결정 필요·막힘·나중·판정 못 한 것)을 까닭과 함께 이어 넣고, 아직 머지 안 된 밤 브랜치가 --max-open에 차면 새 브랜치를 줄인다
   python3 -I night.py check <실행 폴더> --owner <번호>
       다음 일을 시작하기 전마다. GO(종료 코드 0) / WRAP(3, 새 일 금지·마무리) / STOP(4, 바로 멈춤)
   python3 -I night.py note <실행 폴더> --owner <번호> --item <이름> --result kept|retry|dropped|blocked [--branch B] [--text "한 줄"]
@@ -13,6 +13,10 @@
   python3 -I night.py take <실행 폴더>            # 죽은 실행을 이어받는다. 새 주인 번호를 찍고, 옛 세션은 다음 check에서 STOP
   python3 -I night.py stale <실행 폴더의 부모> ... [--minutes 90]
       끝나지 않았는데 신호가 끊긴 실행을 찍는다. 있으면 0, 없으면 1 (예약 실행의 사전 검사용)
+  python3 -I night.py squash <실행 폴더> --owner <번호> --branch <브랜치> --plan <plan.json>
+      작은 커밋을 뜻 단위로 묶은 <브랜치>-squashed를 만든다. 원래 브랜치와 작업 폴더는 그대로 둔다.
+      plan.json: [{"message": "제목\\n\\n본문", "paths": ["파일이나 폴더", ...]}, ...] 바뀐 파일은 모두 한 묶음에만 들어가야 한다.
+      최신 기준 위에 만들고, 끝 내용이 원래 브랜치를 합친 것과 같지 않으면 만들지 않는다. 쌓인 브랜치는 아래 것부터 부른다
   python3 -I night.py audit <실행 폴더>           # 끝 검사 표. 고칠 것이 있으면 1
   python3 -I night.py finish <실행 폴더> --owner <번호>   # audit을 통과하고 MORNING.md가 있어야 끝난다
   python3 -I night.py --self-test
@@ -20,8 +24,10 @@
 repo가 없는 실행(git이 아닌 폴더)은 사본에서 고치고 patches/ 에 남긴다. git 검사는 건너뛴다.
 """
 import argparse
+import contextlib
 import datetime
 import glob
+import io
 import json
 import os
 import re
@@ -32,6 +38,8 @@ import uuid
 
 VERDICTS = ["함", "이미 됨", "안 맞음", "결정 필요", "막힘", "나중"]
 RESULTS = ["kept", "retry", "dropped", "blocked"]
+DONE = ["함", "이미 됨", "안 맞음"]  # 다음 밤으로 넘기지 않는 판정
+COMMITS = 3        # 브랜치당 보통의 커밋 수 [추정]. 넘으면 표시만
 RETRY_MAX = 2      # 같은 항목을 다시 고치는 횟수. 넘으면 버리고 다음(agents/README.md R1과 같은 값)
 IDLE_MAX = 4       # 남긴 것 없이 이어진 시도 수. 넘으면 헛도는 것으로 본다
 TESTS = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]+$|[._-](test|spec)\.[^/]+$")
@@ -75,6 +83,12 @@ def git(repo, *args):
     return r.returncode, r.stdout.strip()
 
 
+def tree_of(repo, onto, branch):
+    """onto에 branch를 합친 내용(tree). 충돌이면 ""."""
+    code, out = git(repo, "merge-tree", "--write-tree", onto, branch)
+    return "" if code else out.splitlines()[0]
+
+
 def cell(s):
     return " ".join(str(s).split()).replace("|", "/")
 
@@ -100,14 +114,27 @@ def deadline(until, start):
 
 def earlier(d):
     """같은 부모 아래 지난 실행들, 옛것부터."""
-    runs = [os.path.dirname(p) for p in glob.glob(os.path.join(os.path.dirname(d), "*", "run.json"))]
-    return sorted((x for x in runs if x != d), key=lambda x: load(x)["start"])
+    runs = {x: r for x, r in readable(os.path.dirname(d)) if x != d}
+    return sorted(runs, key=lambda x: runs[x]["start"])
+
+
+def readable(root):
+    """root 아래 실행들. run.json이 깨진 것은 알리고 건너뛴다(하나 때문에 다른 실행을 못 살리면 안 된다)."""
+    for p in sorted(glob.glob(os.path.join(root, "*", "run.json"))):
+        try:
+            yield os.path.dirname(p), load(os.path.dirname(p))
+        except (OSError, ValueError) as e:
+            print(f"읽을 수 없는 실행: {p}: {e}", file=sys.stderr)
 
 
 def still_open(repo, base, runs):
-    names = {n["branch"] for x in runs for n in notes(x) if n["result"] == "kept" and n.get("branch")}
+    """머지 안 된 밤 브랜치. squash 머지는 커밋이 달라지므로, 합쳐도 기준이 안 바뀌면 머지된 것으로 본다."""
+    names = {load(x).get("squashed", {}).get(n["branch"], n["branch"])
+             for x in runs for n in notes(x) if n["result"] == "kept" and n.get("branch")}
+    top = git(repo, "rev-parse", base + "^{tree}")[1]
     return sorted(b for b in names if git(repo, "rev-parse", "--verify", b + "^{commit}")[0] == 0
-                  and any(line.startswith("+") for line in git(repo, "cherry", base, b)[1].splitlines()))
+                  and any(line.startswith("+") for line in git(repo, "cherry", base, b)[1].splitlines())
+                  and tree_of(repo, base, b) != top)
 
 
 def init(a):
@@ -116,7 +143,7 @@ def init(a):
         return 2, f"이미 있는 실행: {d} (이어가려면 take)"
     base = ""
     if a.repo:
-        code, dirty = git(a.repo, "status", "--porcelain", "--untracked-files=no")
+        code, dirty = git(a.repo, "status", "--porcelain")
         if code or dirty:
             return 2, f"작업 폴더가 git이 아니거나 커밋 안 한 변경이 있다: {a.repo}\n{dirty}"
         code, base = git(a.repo, "rev-parse", "--verify", a.base + "^{commit}")
@@ -129,8 +156,8 @@ def init(a):
     runs = earlier(d)
     seen = {cell(r.get("text", "")) for r in rows}
     if runs:
-        rows += [{"where": f"지난 실행 {os.path.basename(runs[-1])} {no}번({verdict})", "text": text}
-                 for no, _, text, verdict, _, _ in ledger(runs[-1]) if verdict in ("결정 필요", "막힘", "나중") and text not in seen]
+        rows += [{"where": f"{where.split(' (지난 실행 ')[0]} (지난 실행 {os.path.basename(runs[-1])} {no}번, {verdict or '판정 못 함'}: {why or '-'})", "text": text}
+                 for no, where, text, verdict, why, _ in ledger(runs[-1]) if verdict not in DONE and text not in seen]
     opened = still_open(a.repo, a.base, runs) if a.repo else []
     os.makedirs(d, exist_ok=True)
     t = now()
@@ -210,30 +237,112 @@ def take(a):
 def stale(a, t=None):
     t, out = t or now(), []
     for root in a.dirs:
-        for p in glob.glob(os.path.join(root, "*", "run.json")):
-            d = os.path.dirname(p)
-            run = load(d)
+        for d, run in readable(root):
             if (run["status"] == "running" and not os.path.exists(os.path.join(d, "STOP")) and t < parse(run["end"])
                     and t - parse(run["beat"]) > datetime.timedelta(minutes=a.minutes) and run["takes"] < 5):
                 out.append(d)
     return (0 if out else 1), "\n".join(out) or "끊긴 실행 없음"
 
 
+def below(repo, b, others):
+    """b가 쌓여 있는 바로 아래 브랜치. 없으면 ""."""
+    head = git(repo, "rev-parse", b)[1]
+    under = [o for o in others if o != b and git(repo, "merge-base", "--is-ancestor", o, b)[0] == 0
+             and git(repo, "rev-parse", o)[1] != head]
+    return min(under, key=lambda o: int(git(repo, "rev-list", "--count", f"{o}..{b}")[1] or 0)) if under else ""
+
+
+def squash(a):
+    run = load(a.dir)
+    if a.owner != run["owner"]:
+        return 4, "STOP 다른 세션이 이어받았다"
+    repo, b, done = run["repo"], a.branch, run.setdefault("squashed", {})
+    if not repo or git(repo, "rev-parse", "--verify", b + "^{commit}")[0]:
+        return 2, f"브랜치가 없다: {b}"
+    name = b + "-squashed"
+    if done.get(b) != name and git(repo, "rev-parse", "--verify", "refs/heads/" + name)[0] == 0:
+        return 2, f"이 실행이 만들지 않은 브랜치가 이미 있다: {name}"
+    with open(a.plan, encoding="utf-8") as f:
+        plan = json.load(f)
+    under = below(repo, b, done)
+    parent = git(repo, "rev-parse", (done[under] if under else run["base"]) + "^{commit}")[1]
+    want = tree_of(repo, git(repo, "merge-base", run["base"], parent)[1], b)
+    if not want:
+        return 1, f"{b}: 최신 기준과 충돌해 묶지 않는다. 원래 브랜치를 그대로 둔다"
+    left = set(filter(None, git(repo, "diff", "--name-only", "--no-renames", "-z", parent, want)[1].split("\0")))
+    groups = []
+    for i, g in enumerate(plan, 1):
+        if not body(g["message"]):
+            return 1, f"{i}번째 묶음 메시지에 본문(왜)이 없다"
+        take_ = {p for p in left if any(p == x or p.startswith(x.rstrip("/") + "/") for x in g["paths"])}
+        if not take_:
+            return 1, f"{i}번째 묶음에 바뀐 파일이 없다(앞 묶음에 이미 들었거나 경로가 틀렸다): {g['paths']}"
+        left -= take_
+        groups.append((g["message"], sorted(take_)))
+    if left:
+        return 1, "어느 묶음에도 없는 파일: " + ", ".join(sorted(left))
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
+
+        def run_git(*args, text=""):
+            return subprocess.run(["git", "-C", repo] + list(args), input=text, env=env, capture_output=True, text=True, check=True).stdout
+        run_git("read-tree", parent)
+        for message, paths in groups:
+            for p in paths:
+                entry = run_git("--literal-pathspecs", "ls-tree", "-z", want, "--", p)
+                run_git("update-index", "-z", "--index-info", text=entry or f"0 {'0' * 40}\t{p}\0")
+            parent = run_git("commit-tree", run_git("write-tree").strip(), "-p", parent, text=message.strip() + "\n").strip()
+            out.append(f"{parent[:8]} {message.splitlines()[0]} ({len(paths)}개 파일)")
+    if git(repo, "rev-parse", parent + "^{tree}")[1] != want:
+        return 1, "묶은 내용이 원래와 다르다. 만들지 않았다"
+    code, _ = git(repo, "branch", "-f", "--no-track", name, parent)
+    if code:
+        return 1, f"{name}을 만들지 못했다(다른 작업 폴더에 열려 있나)"
+    done[b] = name
+    run["beat"] = stamp(now())
+    save(a.dir, run)
+    return 0, f"{name} (내용은 {b}와 같음)\n" + "\n".join(out) + "\n묶은 커밋마다 관련 시험을 따로 돌린다"
+
+
+def body(message):
+    """제목과 끝줄(🤖, Key: value)을 뺀 본문."""
+    lines = message.strip().splitlines()[1:]
+    return [x for x in lines if x.strip() and not x.startswith("🤖") and not re.match(r"[A-Z][A-Za-z]*(-[A-Za-z]+)+: ", x)]
+
+
+def audit_commits(repo, start, b):
+    bad = []
+    for c in git(repo, "log", "--no-merges", "--format=%h%x00%B%x01", f"{start}..{b}")[1].split("\x01"):
+        if not c.strip():
+            continue
+        h, message = c.strip().split("\0", 1)
+        title = (message.strip().splitlines() or [""])[0]
+        if re.match(r"(fixup|squash|amend)! |wip\b", title, re.I):
+            bad.append(f"{b}: 정리 안 된 커밋 {h} {title[:40]} (squash로 묶는다)")
+        elif not body(message):
+            bad.append(f"{b}: 본문(왜)이 없는 커밋 {h} {title[:40]}")
+    return bad
+
+
 def audit_git(run, branches):
-    repo, base, bad, rows = run["repo"], run["base_commit"], [], []
+    repo, bad, rows = run["repo"], [], []
     code, dirty = git(repo, "status", "--porcelain")
     if dirty:
         bad.append("작업 폴더에 커밋 안 한 것이 있다:\n" + dirty)
     code, tip = git(repo, "rev-parse", run["base"])
+    latest, sq = tip, run.get("squashed", {})
     for b in branches:
-        code, head = git(repo, "rev-parse", "--verify", b + "^{commit}")
-        if code:
+        if b in sq and tree_of(repo, git(repo, "merge-base", latest, sq[b])[1], b) != git(repo, "rev-parse", sq[b] + "^{tree}")[1]:
+            bad.append(f"{sq[b]}: 묶기 전({b})과 내용이 다르다. 다시 묶는다")
+    branches = [sq.get(b, b) for b in branches]
+    for b in branches:
+        if git(repo, "rev-parse", "--verify", b + "^{commit}")[0]:
             bad.append(f"브랜치가 없다: {b}")
             continue
         # 앞 브랜치 위에 쌓은 것이면 그 앞 브랜치부터의 차이만 센다
-        under = [o for o in branches if o != b and git(repo, "merge-base", "--is-ancestor", o, b)[0] == 0
-                 and git(repo, "rev-parse", o)[1] != head]
-        start = max(under, key=lambda o: int(git(repo, "rev-list", "--count", f"{base}..{o}")[1] or 0)) if under else base
+        under = below(repo, b, branches)
+        start = under or git(repo, "merge-base", latest, b)[1]
         n = git(repo, "rev-list", "--count", f"{start}..{b}")[1]
         add = rem = 0
         touched = []
@@ -248,11 +357,14 @@ def audit_git(run, branches):
         mark = []
         if n == "0":
             bad.append(f"{b}: 커밋이 없다")
+        bad += audit_commits(repo, start, b)
+        if int(n or 0) > COMMITS:
+            mark.append(f"커밋 {n}개, 보통 {COMMITS}개까지. 까닭을 적는다")
         if add + rem > run["max_lines"]:
             mark.append(f"시험 뺀 {add + rem}줄, 기준 {run['max_lines']}줄 넘음")
         if touched:
             mark.append("기존 시험 줄이 빠짐: " + ", ".join(touched[:5]))
-        rows.append(f"| {b} | {start if under else run['base']} | {n} | +{add} -{rem} | {'; '.join(mark) or '-'} |")
+        rows.append(f"| {b} | {under or run['base']} | {n} | +{add} -{rem} | {'; '.join(mark) or '-'} |")
         # 순서대로 합쳐 본다. 작업 폴더와 브랜치는 건드리지 않는다
         code, out = git(repo, "merge-tree", "--write-tree", "--name-only", tip, b)
         if code:
@@ -328,7 +440,7 @@ def self_test():
             with open(os.path.join(repo, path), "w") as f:
                 f.write(text)
             g("add", path)
-            g("commit", "-q", "-m", path)
+            g("commit", "-q", "-m", path + "\n\n왜: 시험")
         subprocess.run(["git", "init", "-q", "-b", "main", repo], check=True)
         put("a.py", "1\n")
         put("tests/test_a.py", "assert 1\nassert 2\n")
@@ -390,16 +502,63 @@ def self_test():
         eq("끝", finish(ns(dir=d, owner=me))[0], 0)
         eq("끝난 뒤", check(ns(dir=d, owner=me))[0], 4)
         with open(os.path.join(d, "LEDGER.md"), "a", encoding="utf-8") as f:
-            f.write("| N3 | i | 남은 일 | 막힘 | 권한 | |\n")
+            f.write("| N3 | i | 남은 일 | 막힘 | 권한 | |\n| N4 | x.py:1 | 판정 못 한 일 | | | |\n")
         d3 = os.path.join(root, "r3")
         mk.dir, mk.max_open = d3, 3
         init(mk)
-        eq("지난 밤 이어받기", ledger(d3)[-1][2], "남은 일")
+        eq("지난 밤 이어받기", [r[1:3] for r in ledger(d3)[-2:]],
+           [["i (지난 실행 r1 N3번, 막힘: 권한)", "남은 일"], ["x.py:1 (지난 실행 r1 N4번, 판정 못 함: -)", "판정 못 한 일"]])
         eq("열린 브랜치 상한", (load(d3)["open"], load(d3)["max_branches"]), (["fix/a", "fix/b"], 1))
         d2 = os.path.join(root, "r2")
         init(ns(dir=d2, repo="", base="", until=until, wrap=60, backlog="", profile="", max_branches=2, max_open=8, max_lines=40))
         open(os.path.join(d2, "STOP"), "w").close()
         eq("사람이 멈춤", check(ns(dir=d2, owner=load(d2)["owner"]))[0], 4)
+
+        # 커밋 묶기: 작은 커밋 셋 → 둘, 그사이 기준이 남의 고침으로 앞서 나간다
+        put("new.py", "1\n", "fix/s")
+        g("rm", "-q", "tests/test_a.py")
+        g("commit", "-q", "-m", "fixup! new.py")
+        put("한글 이름.py", "1\n")
+        put("other.py", "남\n", "other")
+        g("branch", "-f", "main", "other")
+        g("checkout", "-q", "--detach", "main")
+        d4, plan = os.path.join(root, "r4"), os.path.join(tmp, "plan.json")
+        mk.dir, mk.backlog = d4, ""
+        init(mk)
+        me = load(d4)["owner"]
+        note(ns(dir=d4, owner=me, item="1", result="kept", branch="fix/s", text=""))
+        with open(os.path.join(d4, "LEDGER.md"), "w", encoding="utf-8") as f:
+            f.write(HEAD + "\n|---|---|---|---|---|---|\n| 1 | i | 가 | 함 | 재현함 | fix/s |\n")
+        eq("정리 안 된 커밋", "정리 안 된 커밋" in audit(d4)[1], True)
+
+        def sq(*groups):
+            with open(plan, "w", encoding="utf-8") as f:
+                json.dump([{"message": m, "paths": p} for m, p in groups], f)
+            return squash(ns(dir=d4, owner=me, branch="fix/s", plan=plan))
+        why = "제목\n\n왜: 까닭"
+        eq("빠진 파일", sq((why, ["new.py"]))[0], 1)
+        eq("본문 없음", sq(("제목\n\n🤖 끝줄", ["new.py", "tests", "한글 이름.py"]))[0], 1)
+        eq("묶기", sq((why, ["new.py", "한글 이름.py"]), (why, ["tests/"]))[0], 0)
+        eq("묶은 뒤 통과", audit(d4)[0], 0)
+        eq("묶은 브랜치가 표에", "| fix/s-squashed | main | 2 |" in audit(d4)[1], True)
+        eq("남의 고침이 남음", git(repo, "show", "fix/s-squashed:other.py")[1], "남")
+        eq("지운 파일", git(repo, "cat-file", "-e", "fix/s-squashed:tests/test_a.py")[0] != 0, True)
+        eq("작업 폴더 그대로", git(repo, "status", "--porcelain")[1], "")
+        put("new.py", "2\n", "fix/s", "fix/s")
+        eq("묶은 뒤 바뀜", "묶기 전(fix/s)과 내용이 다르다" in audit(d4)[1], True)
+        eq("다시 묶기", (sq((why, ["new.py", "한글 이름.py", "tests"]))[0], audit(d4)[0]), (0, 0))
+        eq("안 머지됨", "fix/s-squashed" in still_open(repo, "main", [d4]), True)
+        g("checkout", "-q", "main")
+        g("merge", "-q", "--squash", "fix/s")
+        g("commit", "-q", "-m", "squash 머지")
+        eq("squash 머지는 머지됨", still_open(repo, "main", [d4]), [])
+        with open(os.path.join(d4, "run.json"), "w") as f:
+            f.write("{")
+        mk.dir = os.path.join(root, "r5")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            init(mk)
+            eq("깨진 실행은 건너뜀", stale(ns(dirs=[root], minutes=60), now() + datetime.timedelta(hours=2))[0], 0)
+        eq("깨진 실행을 알림", "읽을 수 없는 실행" in err.getvalue(), True)
     if fails:
         print("night.py 검사 실패:\n  " + "\n  ".join(fails))
 
@@ -418,11 +577,14 @@ def main():
     c.add_argument("--max-branches", type=int, default=5)
     c.add_argument("--max-open", type=int, default=8)
     c.add_argument("--max-lines", type=int, default=400)
-    for name in ("check", "note", "take", "audit", "finish"):
+    for name in ("check", "note", "take", "squash", "audit", "finish"):
         c = s.add_parser(name)
         c.add_argument("dir")
-        if name in ("check", "note", "finish"):
+        if name in ("check", "note", "squash", "finish"):
             c.add_argument("--owner", required=True)
+        if name == "squash":
+            c.add_argument("--branch", required=True)
+            c.add_argument("--plan", required=True)
         if name == "note":
             c.add_argument("--item", required=True)
             c.add_argument("--result", required=True, choices=RESULTS)
@@ -434,7 +596,7 @@ def main():
     a = p.parse_args()
     if a.cmd == "init" and a.repo and not a.base:
         p.error("--repo에는 --base가 필요하다")
-    fn = {"init": init, "check": check, "note": note, "take": take, "stale": stale, "audit": lambda x: audit(x.dir), "finish": finish}
+    fn = {"init": init, "check": check, "note": note, "take": take, "squash": squash, "stale": stale, "audit": lambda x: audit(x.dir), "finish": finish}
     code, msg = fn[a.cmd](a)
     print(msg)
     return code
