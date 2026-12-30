@@ -12,7 +12,7 @@ git clone https://github.com/shyswy/workspace.git /tmp/method && /tmp/method/scr
 ```bash
 mkdir -p ~/work ~/worktrees
 git clone https://github.com/shyswy/workspace.git ~/work/_method     # `_`로 시작: 원본 보호에서 빠지는 개인 폴더
-~/work/_method/scripts/install.sh                                     # skill 10개 → ~/.claude/skills, agent 5개 → ~/.claude/agents (링크, 덮어쓰지 않음)
+~/work/_method/scripts/install.sh                                     # skill → ~/.claude/skills, agent → ~/.claude/agents (링크, 덮어쓰지 않음)
 ```
 내 repo들을 그룹으로 묶어 clone한다. 그룹은 같이 바뀌는 repo 묶음이다(제품, 팀, 개인 실험).
 ```bash
@@ -75,6 +75,7 @@ cd ~/work/shop && claude
 |---|---|---|
 | 진행 중인 것 보기 | "진행 중인 작업 뭐 있지" | task-start |
 | 나중에 할 일 적기 | "이거 나중에 하자" | task-capture |
+| 쌓인 나중 일 정하기 (주 1회) | "나중 일 선별" | task-capture |
 | main 최신 따라가기 / 작업끼리 겹치나 | "main 최신 반영해" / "작업 조율해줘" | task-sync |
 | 오늘 여기까지 | "오늘 여기까지" | task-handoff |
 | 무엇을 왜 바꿨나 | "뭐 바꿨는지 정리해줘" | task-report |
@@ -83,12 +84,20 @@ cd ~/work/shop && claude
 | 한 달 돌아보기 | "회고하자" | method-retro |
 | 조사·레퍼런스·인수인계 분석 | "○○ 조사해줘" | research |
 | MR 전 독립 리뷰 | "리뷰해줘" | task-review (reviewer agent) |
+| 공유 페이지 만들기 | "페이지로 만들어줘" | artifact-pages |
+| 퇴근한 동안 개선 맡기기 | "밤샘 돌려" | night-loop |
 
 ## 6. 더 붙이고 싶으면
-- 트래커: 프로필 `tracker`, `tracker-mode: umbrella`(큰 티켓 하나 아래 작업 여럿) 또는 `per-task`, `tracker-access`(읽고 쓰는 방법).
+- 트래커: 없어도 된다(`tracker-mode: off`면 SPEC만으로 돈다). 쓰려면 프로필 `tracker`, `tracker-mode: umbrella`(큰 티켓 하나 아래 작업 여럿) 또는 `per-task`, `tracker-access`(읽고 쓰는 방법).
 - worktree·세션을 GUI로: [adapters/orca](adapters/orca/README.md). 예약 실행으로 매일 아침 조율 표를 보는 법도 있다.
 - 공개 repo로 방법을 다듬는다면: private 금지어 파일을 만들고 `WS_DENYLIST=<파일> scripts/check.sh`를 push 전에 돌린다.
 - 쓸 만한 Claude Code 기능 표: [adapters/claude-code/FEATURES.md](adapters/claude-code/FEATURES.md).
+
+- 매주 나중 일 선별, 밤샘 개선: 프로필 `backlog`·`night`를 채운다. 밤샘은 사람이 없는 동안 도니 처음에는 작은 프로젝트로 시험한다.
+
+## 업데이트와 제거
+- **업데이트**: `git -C ~/work/_method pull`. skill과 agent는 링크라 바로 바뀐다. 새 skill이 생겼으면 `install.sh`를 다시 돌린다(이미 있는 것은 건너뛴다).
+- **제거**: `~/.claude/skills`와 `~/.claude/agents`에서 이 repo를 가리키는 링크를 지우고, `~/.claude/CLAUDE.md`의 import 줄과 `settings.json`에 넣은 hook·권한을 뺀다. 내 작업 문서(`_local/`)와 프로필(`_env/`)은 그대로 남는다.
 
 ## 막히면
 | 증상 | 할 일 |

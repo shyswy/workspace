@@ -21,7 +21,7 @@
 | backlog | (선택) `backlog.py` 인자: 모든 inbox와 task 루트(glob), `--stale` 일수, 선별 주기와 계기(예약 실행 이름) | 나중 일 모으기·주간 선별(`task-capture` B) |
 | night | (선택) 밤샘 프로필 `<그룹 폴더>/night/<프로젝트>.md`, 실행 폴더 `<그룹 폴더>/night/<프로젝트>/<날짜>/`, 띄우는 명령과 허락된 권한 모드, 끊김 감시 예약 이름 | `night-loop`. 양식 templates/night-profile.md. 회사 정보가 있으면 공개 저장소 밖에 |
 | adr | 팀 결정: repo manifest의 "결정 기록 위치" 표(없으면 커밋 본문 + MR, ADR 폴더는 MR로 제안) / 개인 결정·초안: `<workspace-root>/<그룹>/_local/decisions/` | `decision-record`가 읽고, 새로 정한 위치를 표에 적는다 |
-| repos-manifest | `<workspace-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
+| repos-manifest | `<env-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
 | worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다 |
 | session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다 |
 | wiki | (예) 팀 위키 공간과 쓰는 도구. 없으면 비움(repo 문서로) | METHOD 5장 "어디에 둘까"의 오래 갈 팀 지식 |

@@ -2,7 +2,7 @@
 # repo 자체 검사. 커밋·push 전에 돌린다 (pre-push hook으로 걸어도 된다).
 #  1. AGENTS.md 40줄 이하
 #  2. skills/*/SKILL.md frontmatter에 name(폴더 이름과 같음)과 description이 있다
-#  3. markdown 상대 링크가 가리키는 파일이 있다, templates/SPEC.md 머리말이 tasks.py와 맞는다
+#  3. markdown 상대 링크가 가리키는 파일이 있다, templates/SPEC.md 머리말이 tasks.py와 맞는다, README 두 언어가 실제 repo와 맞는다(doc-check.py)
 #  4. 금지어 검사: WS_DENYLIST(한 줄에 정규식 하나, 이 repo 밖의 private 파일)의 패턴이 tracked 파일과 커밋 작성자에 없다
 #  5. 원본 보호 hook 테스트
 #  6. tasks.py·backlog.py·night.py·kb.py·pages.py 자기 검사, skill 트리거 겹침, 추적 중인 바이트코드
@@ -78,6 +78,7 @@ else
   say "skip 금지어 검사 (WS_DENYLIST 없음. 공개 push 전에는 반드시 설정)"
 fi
 
+doc=$(python3 -I scripts/doc-check.py --self-test && python3 -I scripts/doc-check.py) && say "ok   README가 실제 repo와 맞음" || { bad "README가 실제와 다름 (scripts/doc-check.py):"; echo "$doc"; }
 bash adapters/claude-code/hooks/test-guard.sh >/dev/null && say "ok   hook 테스트" || bad "hook 테스트 (adapters/claude-code/hooks/test-guard.sh)"
 
 exit $fail

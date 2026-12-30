@@ -6,7 +6,7 @@
 
 ## 회사 값
 - 프로필(트래커, task 폴더, inbox, ADR 위치): `<env-root>/profile.md`. skill이 필요할 때 읽는다.
-- repo 목록·관계·설치·검증 명령: `<workspace-root>/REPOS.md`. 여러 repo를 바꾸거나 영향 범위를 볼 때 읽는다.
+- repo 목록·관계·설치·검증 명령: `<env-root>/REPOS.md`. 여러 repo를 바꾸거나 영향 범위를 볼 때 읽는다.
 
 ## 폴더
 - `<workspace-root>/<그룹>/<repo>`는 원본 clone(참조용, 읽기 전용). 수정은 worktree에서만. 최신화는 `git pull --ff-only`만.
