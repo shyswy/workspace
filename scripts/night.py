@@ -4,8 +4,10 @@
 사용:
   python3 -I night.py init <실행 폴더> --until HH:MM [--repo <worktree> --base origin/main] [--profile <파일>]
                       [--backlog <backlog.py --json 결과>] [--max-branches 5] [--max-open 8] [--max-lines 400] [--wrap 60]
+                      [--mode "성능만"] [--only <경로나 glob> ...] [--same-behavior]
       실행 폴더에 run.json(상태), LEDGER.md(할 일 판정표), log.jsonl(시도 기록)을 만들고 주인 번호를 찍는다.
-      같은 부모 아래 지난 실행에서 안 끝난 일(결정 필요·막힘·나중·판정 못 한 것)을 까닭과 함께 이어 넣고, 아직 머지 안 된 밤 브랜치가 --max-open에 차면 새 브랜치를 줄인다
+      같은 부모 아래 지난 실행에서 안 끝난 일(결정 필요·막힘·나중·판정 못 한 것)을 까닭과 함께 이어 넣고, 아직 머지 안 된 밤 브랜치가 --max-open에 차면 새 브랜치를 줄인다.
+      --only 밖의 파일을 고치거나, --same-behavior인데 기존 시험 줄이 빠지면 audit을 통과하지 못한다. 모드는 check마다 다시 알린다
   python3 -I night.py check <실행 폴더> --owner <번호>
       다음 일을 시작하기 전마다. GO(종료 코드 0) / WRAP(3, 새 일 금지·마무리) / STOP(4, 바로 멈춤)
   python3 -I night.py note <실행 폴더> --owner <번호> --item <이름> --result kept|retry|dropped|blocked [--branch B] [--text "한 줄"]
@@ -26,6 +28,7 @@ repo가 없는 실행(git이 아닌 폴더)은 사본에서 고치고 patches/ �
 import argparse
 import contextlib
 import datetime
+import fnmatch
 import glob
 import io
 import json
@@ -166,7 +169,8 @@ def init(a):
         return 2, f"끝나는 시각까지 {a.wrap}분이 안 남았다: {stamp(end)}"
     run = {"owner": uuid.uuid4().hex[:8], "start": stamp(t), "end": stamp(end), "wrap": a.wrap, "beat": stamp(t),
            "repo": os.path.abspath(a.repo) if a.repo else "", "base": a.base if a.repo else "", "base_commit": base,
-           "profile": a.profile or "", "max_branches": max(0, min(a.max_branches, a.max_open - len(opened))), "open": opened, "max_lines": a.max_lines, "status": "running", "takes": 0}
+           "profile": a.profile or "", "max_branches": max(0, min(a.max_branches, a.max_open - len(opened))), "open": opened, "max_lines": a.max_lines, "status": "running", "takes": 0,
+           "mode": a.mode, "only": a.only, "same_behavior": a.same_behavior}
     save(d, run)
     with open(os.path.join(d, "LEDGER.md"), "w", encoding="utf-8") as f:
         f.write("# 할 일 판정표\n\n> 모든 줄에 판정과 까닭을 채운다: " + " / ".join(VERDICTS)
@@ -196,6 +200,12 @@ def judge(d, run, owner, t):
     used = sorted({n["branch"] for n in log if n["result"] == "kept" and n.get("branch")})
     left = int((end - t).total_seconds() // 60) - run["wrap"]
     msg = f"GO 마무리까지 {left}분, 브랜치 {len(used)}/{run['max_branches']}"
+    if run.get("mode"):
+        msg += f", 모드: {run['mode']}"
+    if run.get("same_behavior"):
+        msg += ", 동작 그대로"
+    if run.get("only"):
+        msg += ", 고칠 곳: " + " ".join(run["only"])
     if len(used) >= run["max_branches"]:
         msg += " (새 브랜치는 그만. 지금 브랜치를 다듬거나 마무리)"
     return 0, msg
@@ -345,10 +355,12 @@ def audit_git(run, branches):
         start = under or git(repo, "merge-base", latest, b)[1]
         n = git(repo, "rev-list", "--count", f"{start}..{b}")[1]
         add = rem = 0
-        touched = []
-        for line in git(repo, "diff", "--numstat", "--no-renames", f"{start}...{b}")[1].splitlines():
+        touched, outside = [], []
+        for line in git(repo, "-c", "core.quotepath=false", "diff", "--numstat", "--no-renames", f"{start}...{b}")[1].splitlines():
             x, y, path = line.split("\t", 2)
             x, y = (0 if v == "-" else int(v) for v in (x, y))
+            if run.get("only") and not any(path.startswith(o.rstrip("/") + "/") or fnmatch.fnmatch(path, o) for o in run["only"]):
+                outside.append(path)
             if TESTS.search(path):
                 if y:
                     touched.append(f"{path}(-{y})")
@@ -364,6 +376,10 @@ def audit_git(run, branches):
             mark.append(f"시험 뺀 {add + rem}줄, 기준 {run['max_lines']}줄 넘음")
         if touched:
             mark.append("기존 시험 줄이 빠짐: " + ", ".join(touched[:5]))
+            if run.get("same_behavior"):
+                bad.append(f"{b}: 동작을 그대로 두는 모드인데 기존 시험 줄이 빠졌다: " + ", ".join(touched[:5]))
+        if outside:
+            bad.append(f"{b}: 이 모드가 고칠 곳 밖의 파일: " + ", ".join(outside[:5]))
         rows.append(f"| {b} | {under or run['base']} | {n} | +{add} -{rem} | {'; '.join(mark) or '-'} |")
         # 순서대로 합쳐 본다. 작업 폴더와 브랜치는 건드리지 않는다
         code, out = git(repo, "merge-tree", "--write-tree", "--name-only", tip, b)
@@ -455,7 +471,7 @@ def self_test():
         root = os.path.join(tmp, "night")
         d = os.path.join(root, "r1")
         until = (now() + datetime.timedelta(hours=5)).strftime("%H:%M")
-        mk = ns(dir=d, repo=repo, base="main", until=until, wrap=60, backlog=bl, profile="", max_branches=2, max_open=8, max_lines=40)
+        mk = ns(dir=d, repo=repo, base="main", until=until, wrap=60, backlog=bl, profile="", max_branches=2, max_open=8, max_lines=40, mode="", only=[], same_behavior=False)
         eq("init", init(mk)[0], 0)
         eq("두 번째 init", init(mk)[0], 2)
         me = load(d)["owner"]
@@ -510,7 +526,7 @@ def self_test():
            [["i (지난 실행 r1 N3번, 막힘: 권한)", "남은 일"], ["x.py:1 (지난 실행 r1 N4번, 판정 못 함: -)", "판정 못 한 일"]])
         eq("열린 브랜치 상한", (load(d3)["open"], load(d3)["max_branches"]), (["fix/a", "fix/b"], 1))
         d2 = os.path.join(root, "r2")
-        init(ns(dir=d2, repo="", base="", until=until, wrap=60, backlog="", profile="", max_branches=2, max_open=8, max_lines=40))
+        init(ns(dir=d2, repo="", base="", until=until, wrap=60, backlog="", profile="", max_branches=2, max_open=8, max_lines=40, mode="", only=[], same_behavior=False))
         open(os.path.join(d2, "STOP"), "w").close()
         eq("사람이 멈춤", check(ns(dir=d2, owner=load(d2)["owner"]))[0], 4)
 
@@ -544,6 +560,17 @@ def self_test():
         eq("남의 고침이 남음", git(repo, "show", "fix/s-squashed:other.py")[1], "남")
         eq("지운 파일", git(repo, "cat-file", "-e", "fix/s-squashed:tests/test_a.py")[0] != 0, True)
         eq("작업 폴더 그대로", git(repo, "status", "--porcelain")[1], "")
+        run = load(d4)
+        run.update(mode="화면만", only=["new.py", "*.py"], same_behavior=False)
+        save(d4, run)
+        eq("모드를 알림", "모드: 화면만, 고칠 곳: new.py" in check(ns(dir=d4, owner=me))[1], True)
+        eq("고칠 곳 안", audit(d4)[0], 0)
+        run.update(only=["new.py"], same_behavior=True)
+        save(d4, run)
+        eq("고칠 곳 밖", "고칠 곳 밖의 파일: tests/test_a.py, 한글 이름.py" in audit(d4)[1], True)
+        eq("동작 그대로", "동작을 그대로 두는 모드인데" in audit(d4)[1], True)
+        run.update(only=[], same_behavior=False)
+        save(d4, run)
         put("new.py", "2\n", "fix/s", "fix/s")
         eq("묶은 뒤 바뀜", "묶기 전(fix/s)과 내용이 다르다" in audit(d4)[1], True)
         eq("다시 묶기", (sq((why, ["new.py", "한글 이름.py", "tests"]))[0], audit(d4)[0]), (0, 0))
@@ -573,6 +600,9 @@ def main():
     c.add_argument("--until", required=True)
     for k in ("--repo", "--base", "--profile", "--backlog"):
         c.add_argument(k, default="")
+    c.add_argument("--mode", default="")
+    c.add_argument("--only", nargs="+", default=[])
+    c.add_argument("--same-behavior", action="store_true")
     c.add_argument("--wrap", type=int, default=60)
     c.add_argument("--max-branches", type=int, default=5)
     c.add_argument("--max-open", type=int, default=8)
