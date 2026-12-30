@@ -9,7 +9,7 @@
 - 할 일만 들어도 repo·그룹·worktree는 스스로 찾는다(말 → repo manifest → 코드 → 기존 SPEC·ADR → 트래커). 만들기 전에 구조를 한 번 제안하고, 승인되면 묻지 않고 만든다. 그래도 모르는 것만 묶어서 묻는다.
 - 승인된 범위 밖은 하지 않는다. 범위가 바뀌면 멈추고 묻는다.
 - 설계 선택의 근거는 그 기능의 목적(예: 에이전트 품질)에 대한 검증된 사례·측정이다. "구현이 쉽다, 지금 인프라·배선과 호환된다, 관리가 편하다"는 근거가 아니다. 사례·측정이 없는 방식은 "검증 안 됨"이라고 밝히고 권하지 않는다. 결과가 같을 때만 편의로 고른다.
-- 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 조율·base 따라가기 `task-sync`, 보고·공유 `task-report`, 페이지·목차 `artifact-pages`, 결정 기록·찾기 `decision-record`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`, 조사 `research`.
+- 절차 skill: 시작·이어가기 `task-start`, 발견한 일 `task-capture`, 인계 `task-handoff`, 조율·base 따라가기 `task-sync`, 보고·공유 `task-report`, 페이지·목차 `artifact-pages`, 결정 기록·찾기 `decision-record`, 리뷰 `task-review`, 마무리 `task-close`, 회고 `method-retro`, 조사 `research`, 사람 없는 동안의 개선 `night-loop`.
 - 맞는 skill·agent(조사, 독립 리뷰 등)가 있는데 사용자가 이름을 말하지 않았으면 한 줄로 제안하고, 승인되면 이름으로 부른다(자동 위임을 기다리지 않는다). 목록과 출처는 도구 어댑터의 agents 문서.
 
 ## 검증

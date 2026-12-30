@@ -33,7 +33,7 @@ scripts/demo.sh        # 임시 폴더에 가짜 작업 공간을 만들어 작�
 
 | 단계 | 필수? | 하는 일 |
 |---|---|---|
-| 1. clone + skill 연결 | 필수 | `git clone … ~/work/_method && ~/work/_method/scripts/install.sh` (skill 10개를 `~/.claude/skills`, agent 5개를 `~/.claude/agents`에 링크, 이미 있으면 건너뜀) |
+| 1. clone + skill 연결 | 필수 | `git clone … ~/work/_method && ~/work/_method/scripts/install.sh` (skill 12개를 `~/.claude/skills`, agent 5개를 `~/.claude/agents`에 링크, 이미 있으면 건너뜀) |
 | 2. 프로필 만들기 | 필수(최소 몇 줄) | [profile-template/](profile-template/README.md)의 `rules.md`·`profile.md`를 내 환경 폴더(예: `~/work/_env/`)에 복사해 채운다. 모르는 값은 "확인 필요". 비워 둔 값은 skill이 물어본다 |
 | 3. 규칙 연결 | 필수 | `~/.claude/CLAUDE.md` → `rules.md` → 이 repo `AGENTS.md`를 import ([예시](adapters/claude-code/CLAUDE.md.example)) |
 | 4. 원본 보호 hook | 권장 | 원본 clone을 실수로 고치지 않게 ([adapters/claude-code](adapters/claude-code/README.md), [settings 예시](adapters/claude-code/settings.example.json)) |
@@ -85,9 +85,9 @@ skill이 필요할 때 읽음 ←──────── _env/profile.md (트�
 |---|---|
 | [AGENTS.md](AGENTS.md) | 항상 로드되는 core 규칙 (40줄 이하, 도구 중립) |
 | [METHOD.md](METHOD.md) | 왜 이렇게 하는가: 원칙과 근거, 크기, 단계, 문서를 어디에 둘지(네 질문), 병렬·조율, 같이 개발하기, 경계 |
-| [skills/](skills/) | Agent Skills 11개: `research`(조사: 분류 → 병렬 agent → 출처 검증), `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(base 따라가기·조율), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 제안), `artifact-pages`(페이지 틀·그룹 목록 파일·목차 생성), `task-close`(완료 기준), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고) |
-| [templates/](templates/) | `SPEC.md`, `REPORT.md`, `MR.md`(팀 독자용), `NOTE.md`(지식 노트), `ADR.md`, `handoff.md`, `inbox.md` |
-| [scripts/](scripts/) | `tasks.py`(작업 목록·조율 표), `backlog.py`(나중 일 한 표: inbox·todo·남은 일·코드 TODO, 버림 후보), `kb.py`(지식 노트 색인·낡음), `change-map.py`(바뀐 것 요약), `skill-overlap.py`(skill 트리거 겹침), `demo.sh`(체험), `install.sh`, `check.sh`(repo 자체 검사) |
+| [skills/](skills/) | Agent Skills 12개: `research`(조사: 분류 → 병렬 agent → 출처 검증), `task-start`(시작·이어가기), `task-capture`(발견한 일·나중 작업), `task-sync`(base 따라가기·조율), `task-handoff`(인계), `task-review`(독립 리뷰), `task-report`(작업 보고·공유 제안), `artifact-pages`(페이지 틀·그룹 목록 파일·목차 생성), `task-close`(완료 기준), `decision-record`(결정의 왜를 git에, "왜?" 찾기), `method-retro`(월 회고), `night-loop`(사람 없는 동안의 개선) |
+| [templates/](templates/) | `SPEC.md`, `REPORT.md`, `MR.md`(팀 독자용), `NOTE.md`(지식 노트), `ADR.md`, `handoff.md`, `inbox.md`, `night-profile.md`(밤샘 프로필), `MORNING.md`(아침 보고) |
+| [scripts/](scripts/) | `tasks.py`(작업 목록·조율 표), `backlog.py`(나중 일 한 표: inbox·todo·남은 일·코드 TODO, 버림 후보), `kb.py`(지식 노트 색인·낡음), `night.py`(밤샘 개선 한도·이어받기·끝 검사), `change-map.py`(바뀐 것 요약), `skill-overlap.py`(skill 트리거 겹침), `demo.sh`(체험), `install.sh`, `check.sh`(repo 자체 검사) |
 | [adapters/](adapters/) | 도구별 연결: [claude-code](adapters/claude-code/README.md)(import, hook, [조사·검증·리뷰 agent 5개와 협업 레시피](adapters/claude-code/agents/README.md), [쓸 만한 기능 표](adapters/claude-code/FEATURES.md)), [orca](adapters/orca/README.md), [vscode](adapters/vscode/README.md), [kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | 회사 프로필 뼈대와 만드는 순서 |
 | [decisions/](decisions/) | 이 방법론 자체의 결정(ADR). [CHANGELOG.md](CHANGELOG.md)는 변경 이력 |
