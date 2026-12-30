@@ -280,6 +280,8 @@ def squash(a):
     if not want:
         return 1, f"{b}: 최신 기준과 충돌해 묶지 않는다. 원래 브랜치를 그대로 둔다"
     left = set(filter(None, git(repo, "diff", "--name-only", "--no-renames", "-z", parent, want)[1].split("\0")))
+    if not left:
+        return 1, f"{b}: 바뀐 것이 없다. 이미 기준에 들어가 있다"
     groups = []
     for i, g in enumerate(plan, 1):
         if not body(g["message"]):
@@ -579,6 +581,7 @@ def self_test():
         g("merge", "-q", "--squash", "fix/s")
         g("commit", "-q", "-m", "squash 머지")
         eq("squash 머지는 머지됨", still_open(repo, "main", [d4]), [])
+        eq("머지된 것은 안 묶음", "이미 기준에" in sq((why, ["new.py"]))[1], True)
         with open(os.path.join(d4, "run.json"), "w") as f:
             f.write("{")
         mk.dir = os.path.join(root, "r5")
