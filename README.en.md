@@ -47,6 +47,7 @@ You don't need to memorize skill names. Say it in plain words and the matching s
 |---|---|---|---|
 | Start or resume | "Let's fix this bug", "resume", "what's in progress?" | `task-start` | `SPEC.md` in the task folder, a branch, a worktree |
 | Research | "Research X", "what does this affect?" | `research` | A document with sources and evidence grades |
+| Talking a design through | "Grill me", "stress-test this plan" | `grill` | A decision table (SPEC), an ADR if needed |
 | Finding something else mid-task | "Do this later" | `task-capture` | One line in `inbox.md` |
 | Syncing with base or other tasks | "Bring in the latest main", "does this overlap another task?" | `task-sync` | An updated branch and an impact report |
 | Recording or finding a reason | "Why is it like this?", "record this decision" | `decision-record` | Commit body, MR or ADR |
@@ -155,14 +156,14 @@ Decisions about the method itself are kept as ADRs, with the reasons and the rej
 | [adapters/claude-code/agents/](adapters/claude-code/agents/README.md) | Subagents that don't edit code. Research: `web-researcher`, `codebase-locator`, `codebase-analyzer` / claim checking: `claim-verifier` / independent review: `reviewer` |
 | [templates/](templates/) | Tasks: `SPEC.md`, `handoff.md`, `REPORT.md`, `MR.md` / records: `ADR.md`, `NOTE.md` (knowledge note), `inbox.md` / overnight: `night-profile.md`, `MORNING.md` |
 | [scripts/](scripts/) | Tasks: `tasks.py` (list, coordination table), `backlog.py` (collects later work), `change-map.py` (summarizes changes) / knowledge and pages: `kb.py` (finds stale notes), `pages.py` (page index) / overnight: `night.py` (limits, resuming, final checks) / repo upkeep: `install.sh`, `demo.sh`, `check.sh` (all checks), `doc-check.py` (READMEs against the repo), `skill-overlap.py` (overlapping trigger phrases) |
-| [adapters/](adapters/) | Per-tool setup: [Claude Code](adapters/claude-code/README.md) ([useful features](adapters/claude-code/FEATURES.md)), [Orca](adapters/orca/README.md), [VS Code](adapters/vscode/README.md), [Kiro](adapters/kiro/README.md) |
+| [adapters/](adapters/) | Per-tool setup: [Claude Code](adapters/claude-code/README.md) ([useful features](adapters/claude-code/FEATURES.md)), [Orca](adapters/orca/README.md), [VS Code](adapters/vscode/README.md), [terminal](adapters/terminal/README.md) (no worktree tool), [Kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | Profile skeleton and the order to fill it in |
 | [decisions/](decisions/README.md) | Decision records (ADRs) for the method |
 
 ## FAQ
 
 - **Does the whole team have to use it?** No. It meets other people only through what the team already uses: branches, MRs, commits and the tracker. If a team repo has its own rules, those win ([0005](decisions/0005-team-rules-take-precedence.md), [0015](decisions/0015-work-with-others-through-team-surfaces.md)).
-- **What if I don't use Claude Code?** `AGENTS.md` and the skills are in tool-neutral formats. The subagents and hooks are for Claude Code and need adapting elsewhere.
+- **What if I don't use Claude Code?** `AGENTS.md` and the skills are in tool-neutral formats. The subagents and hooks are for Claude Code and need adapting elsewhere. To work without a worktree tool, see the [terminal adapter](adapters/terminal/README.md).
 - **Does the agent push?** It follows the `push` value in the profile. By default it gives you the command and you run it.
 - **Can company information leak?** Company values live only in the profile, outside this repo. If you change this repo and publish it, run `WS_DENYLIST=<private word list> scripts/check.sh` before pushing. Without a list, this check is skipped.
 

@@ -22,8 +22,8 @@
 | night | (선택) 밤샘 프로필 `<그룹 폴더>/night/<프로젝트>.md`, 실행 폴더 `<그룹 폴더>/night/<프로젝트>/<날짜>/`, 띄우는 명령과 허락된 권한 모드, 끊김 감시 예약 이름 | `night-loop`. 양식 templates/night-profile.md. 회사 정보가 있으면 공개 저장소 밖에 |
 | adr | 팀 결정: repo manifest의 "결정 기록 위치" 표(없으면 커밋 본문 + MR, ADR 폴더는 MR로 제안) / 개인 결정·초안: `<workspace-root>/<그룹>/_local/decisions/` | `decision-record`가 읽고, 새로 정한 위치를 표에 적는다 |
 | repos-manifest | `<env-root>/REPOS.md` | repo 목록·관계·변경 순서·설치·검증 명령 |
-| worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다 |
-| session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다 |
+| worktree | (예) 도구 이름과 작업 폴더 위치, 만드는 명령(부모·base 포함), 기존 원격 브랜치 여는 법, 새 repo·그룹 만드는 법 | 작업 하나 = worktree 하나. `task-start`가 구조 제안 승인 뒤 이 방법으로 만든다. 도구가 죽었을 때 쓸 예비가 있으면 `예비:`로 이어 적는다(`<method-root>/adapters/terminal/README.md`) |
+| session-launch | (예) worktree에 에이전트 세션을 띄우고 첫 지시를 보내는 명령. 없으면 비움 | 있으면 상위 세션이 작업 세션을 직접 띄운다. 없으면 열 경로를 안내한다. `예비:`를 같이 적을 수 있다 |
 | wiki | (예) 팀 위키 공간과 쓰는 도구. 없으면 비움(repo 문서로) | METHOD 5장 "어디에 둘까"의 오래 갈 팀 지식 |
 | pages | 그룹 목록 파일 위치 규칙(예: `<그룹 폴더>/_reference/pages/registry.yaml`), 안내·현황 페이지 원본 폴더, 맨 위 목차 링크·slug·원본, 그룹 없는 일의 그룹 이름, 도구가 원본 폴더를 못 읽을 때 우회 방법. 제목 규칙 `[목적·그룹] 주제` | `artifact-pages`가 페이지를 만들거나 목차를 다시 만들 때 |
 | share | (예) 팀 공유 페이지 도구: 사내 위키, 채팅 도구의 페이지 기능. 없으면 비움(Markdown 파일로) | `task-report` B가 공유 자료를 만들 때 |

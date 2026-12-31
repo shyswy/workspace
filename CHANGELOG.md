@@ -2,6 +2,12 @@
 
 형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
 
+## 2026-12-31 — 0.17.0 설계 캐묻기, "있는 것부터", worktree 도구 없이 (decisions/0019)
+- `skills/grill`: 결정이 서로 물린 설계를 라운드로 캐묻고 SPEC 결정 표에 남긴다. `task-start`가 한 번에 묶어 묻기로 안 풀릴 때 제안한다. Matt Pocock `grilling`(MIT)에서 가져왔다.
+- 새로 만들기 전에 보는 순서: core 한 줄, METHOD ⑤, 밤샘 작업자 지시. 구현할 때 있는 것을 찾으라는 말이 없었다. 리뷰 항목으로도 시험했지만 지금 리뷰어와 차이가 없어 넣지 않았다. ponytail(MIT)에서 순서만 가져왔다.
+- `adapters/terminal`: worktree 도구가 없거나 죽었을 때 git과 Claude Code만으로 도는 법. 프로필 `worktree`·`session-launch`에 `예비:`를 적을 수 있다.
+- `decisions/README.md`에 빠져 있던 0018 줄.
+
 ## 2026-12-30 — 0.16.1 README 다시 씀, 영어판, README 대조 검사
 - README가 실제와 어긋나 있었다(skill 개수, 빠진 스크립트·agent, 리드 세션, 나중 일 선별). 왜 만들었나 → 흐름과 하는 말 → 체험 → 시작 → 구조 → 핵심 결정 순서로 다시 썼다. 개수는 적지 않고 목록만 둔다.
 - `README.en.md`: 영어판. README 안의 영어 요약을 대신한다.

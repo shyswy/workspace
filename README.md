@@ -46,6 +46,7 @@ skill 이름을 외울 필요는 없다. 평소 말로 하면 맞는 skill이 �
 |---|---|---|---|
 | 시작·이어가기 | "이 버그 고치자", "작업 이어서", "진행 중인 작업 뭐 있지" | `task-start` | task 폴더의 `SPEC.md`, 브랜치, worktree |
 | 조사 | "○○ 조사해줘", "영향 범위 알아봐" | `research` | 출처와 근거 등급이 붙은 문서 |
+| 설계 고민 풀기 | "그릴해줘", "설계 허점 짚어줘" | `grill` | 결정 표(SPEC), 필요하면 ADR |
 | 하던 중 다른 일 발견 | "이거 나중에" | `task-capture` | `inbox.md` 한 줄 |
 | base·다른 작업과 맞추기 | "main 최신 반영", "다른 작업이랑 겹쳐?" | `task-sync` | 맞춘 브랜치, 영향 보고 |
 | 이유 남기기·찾기 | "왜 이렇게 했지?", "결정 기록" | `decision-record` | 커밋 본문, MR, ADR |
@@ -154,14 +155,14 @@ scripts/demo.sh
 | [adapters/claude-code/agents/](adapters/claude-code/agents/README.md) | 코드를 고치지 않는 subagent. 조사: `web-researcher`, `codebase-locator`, `codebase-analyzer` / 주장 검증: `claim-verifier` / 독립 리뷰: `reviewer` |
 | [templates/](templates/) | 작업: `SPEC.md`, `handoff.md`, `REPORT.md`, `MR.md` / 기록: `ADR.md`, `NOTE.md`(지식 노트), `inbox.md` / 밤샘: `night-profile.md`, `MORNING.md` |
 | [scripts/](scripts/) | 작업: `tasks.py`(목록·조율 표), `backlog.py`(나중 일 모으기), `change-map.py`(바뀐 것 요약) / 지식·페이지: `kb.py`(낡은 노트 찾기), `pages.py`(페이지 목차) / 밤샘: `night.py`(한도·이어받기·끝 검사) / repo 관리: `install.sh`, `demo.sh`, `check.sh`(전체 검사), `doc-check.py`(README 대조), `skill-overlap.py`(호출 말 겹침) |
-| [adapters/](adapters/) | 도구별 연결: [Claude Code](adapters/claude-code/README.md)([쓸 만한 기능 표](adapters/claude-code/FEATURES.md)), [Orca](adapters/orca/README.md), [VS Code](adapters/vscode/README.md), [Kiro](adapters/kiro/README.md) |
+| [adapters/](adapters/) | 도구별 연결: [Claude Code](adapters/claude-code/README.md)([쓸 만한 기능 표](adapters/claude-code/FEATURES.md)), [Orca](adapters/orca/README.md), [VS Code](adapters/vscode/README.md), [터미널](adapters/terminal/README.md)(worktree 도구 없이), [Kiro](adapters/kiro/README.md) |
 | [profile-template/](profile-template/README.md) | 프로필 뼈대와 만드는 순서 |
 | [decisions/](decisions/README.md) | 방법론의 결정 기록(ADR) |
 
 ## 자주 묻는 것
 
 - **팀 전체가 써야 하나?** 아니다. 남과는 팀이 이미 쓰는 것(브랜치, MR, 커밋, 트래커)으로만 만난다. 팀 repo에 규칙이 있으면 그게 우선이다([0005](decisions/0005-team-rules-take-precedence.md), [0015](decisions/0015-work-with-others-through-team-surfaces.md)).
-- **Claude Code가 아니면?** `AGENTS.md`와 skill은 도구에 묶이지 않은 형식이다. subagent와 hook은 Claude Code용이라 다른 도구에서는 따로 맞춰야 한다.
+- **Claude Code가 아니면?** `AGENTS.md`와 skill은 도구에 묶이지 않은 형식이다. subagent와 hook은 Claude Code용이라 다른 도구에서는 따로 맞춰야 한다. worktree 도구 없이 쓰는 법은 [터미널 어댑터](adapters/terminal/README.md)에 있다.
 - **에이전트가 push하나?** 프로필의 `push` 값을 따른다. 기본은 붙여넣을 명령만 주고 사람이 실행한다.
 - **회사 정보가 공개되지 않나?** 회사 값은 이 repo 밖 프로필에만 둔다. 이 repo를 고쳐 공개한다면 push 전에 `WS_DENYLIST=<비공개 금지어 파일> scripts/check.sh`를 돌린다. 목록을 주지 않으면 이 검사는 건너뛴다.
 
