@@ -9,6 +9,7 @@
 | 큰 변경 전, SPEC 쓰기 전 조사 | plan mode (`--permission-mode plan`, 대화 중 전환) | 읽기만 하다가 승인 뒤 실행. 방법론의 "조사 → 승인"과 같다 | 단축키는 버전마다 확인 필요 |
 | 넓은 탐색으로 대화가 무거워짐 | 서브에이전트 (Explore, general-purpose, 직접 정의 `.claude/agents/*.md`) | 결과 요약만 받아 컨텍스트를 아낀다 | 쓰기를 나눠 맡기면 충돌. 쓰기는 METHOD 6장 나누기 표의 경우만(서로 다른 파일, 통합 커밋은 부모 세션) |
 | 조사·비교·영향 범위·인수인계 분석 | `/research` skill (web-researcher, codebase-locator/analyzer, claim-verifier) | 분류 → 병렬 조사 → 출처 검증까지 한 번에 | 이름을 안 말했으면 한 줄로 제안하고 승인 뒤 실행. [agents/README.md](agents/README.md) |
+| 설계 결정이 서로 물려 한 번에 못 정함 | `grill` skill | 앞 답에 따라 갈리는 질문을 라운드로 묻고 SPEC에 남긴다 | 작은 변경에는 쓰지 않는다 |
 | 원인 모를 버그, 가설이 여럿 | R3 경쟁 가설 (Workflow 또는 agent teams) | 서로 반증해서 anchoring을 막는다 | 토큰이 크다. 사용자가 "워크플로로 해"라고 할 때만 |
 | 하위 작업이 여럿 보임 | METHOD 6장 "나누기 방식 고르기" 표 (`task-start` "나누기:" 줄) | 따로 머지할 것만 worktree, 몇 시간짜리는 서브에이전트, 설계는 문서만 | 공통 파일은 부모가 먼저 머지. 자식 worktree는 도구의 부모 연결로(Orca `--parent-worktree`) |
 | 서로 독립인 조사가 여러 개 | 서브에이전트 병렬, 백그라운드 실행 | 기다리는 시간이 겹친다 | 토큰이 한꺼번에 든다 |
@@ -28,6 +29,8 @@
 | 스크립트·배치에서 에이전트를 부름 | headless `claude -p` (`--output-format json`, `--max-budget-usd`) | 사람 없이 정해진 일 | `--bare`는 CLAUDE.md import를 안 읽는다 |
 | 자리를 비우며 진행을 보고 싶음 | `--remote-control`, `--bg` | 다른 기기에서 확인 | 외부 연결이라 회사 정책 확인 필요 |
 | 반복 절차가 생김 | skill 만들기 (`skill-creator`), `claude plugin eval`로 시험 | 다음부터 말 한 마디로 | description이 트리거를 정한다 |
+| worktree 도구 없이 세션 여러 개 | `claude --bg`, `claude agents`, `claude attach` | 터미널만으로 띄우고 붙는다. [터미널 어댑터](../terminal/README.md) | `--worktree`는 원본 안에 만들어서 쓰지 않는다 |
+| skill이 많은데 잘 안 불림 | `/skill-doctor`, 설정 `skillOverrides`의 `"name-only"` | 안 쓰는 skill 설명을 줄여 자리를 만든다 | 전역 설정 변경은 사람 확인 |
 | 설정이 꼬임, hook이 안 돎 | `/doctor`, `--debug=hooks`, `--safe-mode` | 원인을 나눠 본다 | |
 | 팀에 보여줄 보고·분석·설명 | 아티팩트 페이지 (claude-artifacts) | 읽기 좋은 페이지, 기본 나만 보기 | 공유 범위는 사람이 claude.ai에서. 비밀값 금지. 틀·목차는 `artifact-pages` |
 | 여러 worktree 세션을 구분하기 어려움 | statusline | 하단에 브랜치·작업 ID·비용 | 표시 스크립트 하나 |

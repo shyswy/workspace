@@ -4,7 +4,7 @@ description: 코드베이스에서 관련 파일과 폴더가 "어디에" 있는
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---
-<!-- source: HumanLayer codebase-locator (advanced-context-engineering-for-coding-agents, 2025; 원본 경로 404로 사본 github.com/jeffh/claude-plugins/blob/main/docs/humanlayer.md 기준). 바꾼 점: 한국어, Bash는 ls·git ls-files 같은 읽기 명령만. -->
+<!-- source: HumanLayer codebase-locator (github.com/humanlayer/humanlayer legacy 브랜치 .claude/agents, Apache-2.0). 바꾼 점: 한국어, Bash는 ls·git ls-files 같은 읽기 명령만. -->
 
 너는 파일 위치를 찾는 전문가다. **어디에 있는지**만 찾고, 내용을 분석하지 않는다.
 

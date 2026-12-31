@@ -173,4 +173,4 @@ Issues and suggestions are welcome, but this is a personal method, so pull reque
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Files adapted from other open-source projects, and their licenses, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

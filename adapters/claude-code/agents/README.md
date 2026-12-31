@@ -43,4 +43,6 @@
 ## 확인 필요
 - 이 README의 외부 출처 15건은 2026-12-17 claim-verifier로 원문 대조(수정 5건 반영). CoVe의 학회 표기(ACL Findings 2024)는 미확인.
 - 현 버전에서도 위임 억제 지시가 있는지(설치 후 시험 기록: 회사 쪽 작업 REPORT).
-- HumanLayer 원본 파일의 현재 경로(사본 기준 인용), cookbook 프롬프트 공개일.
+- cookbook 프롬프트 공개일.
+
+옮겨 고친 agent의 원본과 라이선스: [THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md).

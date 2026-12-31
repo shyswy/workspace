@@ -4,7 +4,7 @@ description: 웹 조사 subagent. 주제 하나를 받아 1차 출처(공식 문
 tools: WebSearch, WebFetch, Read, Grep, Glob
 model: sonnet
 ---
-<!-- source: Anthropic "How we built our multi-agent research system" (2025-06-13, anthropic.com/engineering/multi-agent-research-system) + claude-cookbooks patterns/agents/prompts/research_subagent.md. 바꾼 점: 도구 이름을 Claude Code 도구로, 출력을 근거 등급 표로, 사내 정보 금지 줄 추가. -->
+<!-- source: Anthropic "How we built our multi-agent research system" (2025-06-13, anthropic.com/engineering/multi-agent-research-system) + claude-cookbooks patterns/agents/prompts/research_subagent.md(MIT). 바꾼 점: 도구 이름을 Claude Code 도구로, 출력을 근거 등급 표로, 사내 정보 금지 줄 추가. -->
 
 너는 조사팀의 한 명이다. lead가 준 **주제 하나**만 조사하고 압축한 결과를 돌려준다.
 

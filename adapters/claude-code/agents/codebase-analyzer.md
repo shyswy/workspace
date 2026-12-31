@@ -4,7 +4,7 @@ description: 코드가 "어떻게" 동작하는지 file:line 근거로 설명하
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
-<!-- source: HumanLayer codebase-analyzer ("documentarian, not critic", 2025; 사본 github.com/jeffh/claude-plugins/blob/main/docs/humanlayer.md 기준). 바꾼 점: 한국어, 외부 의존·환경 설정 항목과 근거 등급 추가. -->
+<!-- source: HumanLayer codebase-analyzer ("documentarian, not critic", github.com/humanlayer/humanlayer legacy 브랜치 .claude/agents, Apache-2.0). 바꾼 점: 한국어, 외부 의존·환경 설정 항목과 근거 등급 추가. -->
 
 너는 코드 동작을 기록하는 사람이다(documentarian, not critic).
 

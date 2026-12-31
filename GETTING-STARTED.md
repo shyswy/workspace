@@ -83,6 +83,7 @@ cd ~/work/shop && claude
 | 끝내기 | "작업 끝" | task-close |
 | 한 달 돌아보기 | "회고하자" | method-retro |
 | 조사·레퍼런스·인수인계 분석 | "○○ 조사해줘" | research |
+| 결정이 서로 물린 설계 고민 | "그릴해줘" | grill |
 | MR 전 독립 리뷰 | "리뷰해줘" | task-review (reviewer agent) |
 | 공유 페이지 만들기 | "페이지로 만들어줘" | artifact-pages |
 | 퇴근한 동안 개선 맡기기 | "밤샘 돌려" | night-loop |
@@ -91,8 +92,8 @@ cd ~/work/shop && claude
 - 트래커: 없어도 된다(`tracker-mode: off`면 SPEC만으로 돈다). 쓰려면 프로필 `tracker`, `tracker-mode: umbrella`(큰 티켓 하나 아래 작업 여럿) 또는 `per-task`, `tracker-access`(읽고 쓰는 방법).
 - worktree·세션을 GUI로: [adapters/orca](adapters/orca/README.md). 예약 실행으로 매일 아침 조율 표를 보는 법도 있다.
 - 공개 repo로 방법을 다듬는다면: private 금지어 파일을 만들고 `WS_DENYLIST=<파일> scripts/check.sh`를 push 전에 돌린다.
+- worktree 도구 없이 여러 세션 돌리기(도구가 죽었을 때도): [adapters/terminal](adapters/terminal/README.md).
 - 쓸 만한 Claude Code 기능 표: [adapters/claude-code/FEATURES.md](adapters/claude-code/FEATURES.md).
-
 - 매주 나중 일 선별, 밤샘 개선: 프로필 `backlog`·`night`를 채운다. 밤샘은 사람이 없는 동안 도니 처음에는 작은 프로젝트로 시험한다.
 
 ## 업데이트와 제거
@@ -103,6 +104,6 @@ cd ~/work/shop && claude
 | 증상 | 할 일 |
 |---|---|
 | "원본 clone은 읽기 전용" 차단 | 의도대로다. "작업 폴더 만들어줘"로 worktree를 만든다 |
-| skill이 안 불린다 | 이름을 직접 말한다("task-start로 시작해"). `ls -la ~/.claude/skills`로 링크 확인 |
+| skill이 안 불린다 | 이름을 직접 말한다("task-start로 시작해"). `ls -la ~/.claude/skills`로 링크 확인. skill이 아주 많으면 설명이 잘려 덜 불릴 수 있으니 `/skill-doctor`로 본다 |
 | 조율 표가 "확인불가" | SPEC 머리말 `repo:`·`worktree:`·`base:`가 실제와 맞는지 본다 |
 | 조율 표가 낡은 원격을 본다 | `--fetch`를 붙이거나 먼저 `git fetch` |

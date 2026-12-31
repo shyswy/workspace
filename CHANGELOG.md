@@ -2,6 +2,10 @@
 
 형식: 날짜 — 버전 무엇을, 왜. 큰 변경은 decisions/ 번호를 단다. 버전은 이 파일의 제목이 기준이고 git tag는 달지 않는다.
 
+## 2026-12-31 — 0.17.1 가져온 것의 라이선스 고지, 안내서 최신화
+- `THIRD_PARTY_NOTICES.md`, `LICENSES/Apache-2.0.txt`: 다른 프로젝트의 글을 옮겨 고친 파일(`grill`, 조사 agent 3개)의 원본·라이선스·바꾼 점. 출처 링크만 있고 MIT·Apache-2.0이 요구하는 고지가 없었다. README 두 개의 라이선스 절에서 연결한다.
+- GETTING-STARTED와 기능 표에 0.17.0의 `grill`과 터미널 어댑터, skill이 많을 때 보는 법.
+
 ## 2026-12-31 — 0.17.0 설계 캐묻기, "있는 것부터", worktree 도구 없이 (decisions/0019)
 - `skills/grill`: 결정이 서로 물린 설계를 라운드로 캐묻고 SPEC 결정 표에 남긴다. `task-start`가 한 번에 묶어 묻기로 안 풀릴 때 제안한다. Matt Pocock `grilling`(MIT)에서 가져왔다.
 - 새로 만들기 전에 보는 순서: core 한 줄, METHOD ⑤, 밤샘 작업자 지시. 구현할 때 있는 것을 찾으라는 말이 없었다. 리뷰 항목으로도 시험했지만 지금 리뷰어와 차이가 없어 넣지 않았다. ponytail(MIT)에서 순서만 가져왔다.

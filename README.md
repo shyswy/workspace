@@ -172,4 +172,4 @@ scripts/demo.sh
 
 ## 라이선스
 
-[MIT](LICENSE)
+[MIT](LICENSE). 다른 오픈소스를 옮겨 고친 파일과 그 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있다.
